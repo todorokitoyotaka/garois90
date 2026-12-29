@@ -7,6 +7,9 @@
    interval arithmetic; pd_centers.json only supplies starting points
 3. scalar inequalities that bound the pendant numbers by (20,12): rationals
 4. foldings of the labelled graph for k = 9, 11, 13, 15: integers"""
+if not __debug__:
+    raise SystemExit("Run without -O: the checks are assert statements.")
+
 import itertools
 import json
 from fractions import Fraction as Q
@@ -240,6 +243,7 @@ def certify(w, s, center, radius=2.0**-34):
 
 
 def positive(center):
+    assert len(center) == 6 and all(len(r) == 3 for r in center)
     least, Y = certify([1]*9, [0]*6, center)
     # x x^T for the nine edges x must span Sym(3): their 6x6 Gram matrix is > 0.
     q = [[x[a]*x[b] for a in range(3) for b in range(a, 3)]
@@ -251,6 +255,7 @@ def positive(center):
 def pendants(centers):
     cases = [(x, y) for x in range(21) for y in range(13) if x+y]
     assert set(centers) == {f"{x},{y}" for x, y in cases}
+    assert all(len(c) == 6 and all(len(r) == 2 for r in c) for c in centers.values())  # planar
     least = min(certify([1]*9, [0, 0, x, 0, y, 0], centers[f"{x},{y}"])[0] for x, y in cases)
     print(f"{len(cases)} pendant cases: zero gap proved, least pivot {least:.4f}")
 

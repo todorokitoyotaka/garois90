@@ -1,4 +1,7 @@
 """Checks for EXACT.md: P(N) = floor(k/2)+7 for every k >= 9 (standard library only)."""
+if not __debug__:
+    raise SystemExit("Run without -O: the checks are assert statements.")
+
 import itertools
 import random
 from math import sqrt
@@ -259,6 +262,7 @@ def main():
     rest = [g for g in found if g not in flat and g not in double]
     print(f"cores of cost <= 3 containing K4: {len(found)};"
           f" flat by Lemma 3: {len(flat)}, by (A1): {len(double)}, remaining: {len(rest)}")
+    assert (len(found), len(flat), len(double), len(rest)) == (54, 32, 3, 19)
     cases = {}
     for v, E in rest:
         for x, pv, pE in PIECES:
@@ -267,6 +271,7 @@ def main():
                     g = glue(v, E, i, pv, pE, r)
                     cases[canon(*g)] = g
     todo = list(cases.values())
+    assert len(todo) == 57
     with Pool(4) as pool:
         out = pool.map(attempt, todo, chunksize=2)
         control = pool.map(attempt, flat[:8]+double)

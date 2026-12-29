@@ -1,4 +1,7 @@
 """Exact checks for P(N) <= ceil(k/2)+7 (see PN.md). Integers and rationals only."""
+if not __debug__:
+    raise SystemExit("Run without -O: the checks are assert statements.")
+
 from collections import Counter
 from fractions import Fraction as Q
 from itertools import combinations, product

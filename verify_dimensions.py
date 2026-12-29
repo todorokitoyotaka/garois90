@@ -1,4 +1,7 @@
 """Independent exact checks of the dimensions and sine rankings in REVIEW.md."""
+if not __debug__:
+    raise SystemExit("Run without -O: the checks are assert statements.")
+
 from collections import Counter
 from fractions import Fraction
 from functools import lru_cache

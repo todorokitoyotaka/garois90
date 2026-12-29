@@ -1,4 +1,7 @@
 """Independent subgroup searches and direct real/complex matrix checks."""
+if not __debug__:
+    raise SystemExit("Run without -O: the checks are assert statements.")
+
 from collections import Counter, defaultdict
 from cmath import exp
 from itertools import combinations, product

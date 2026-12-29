@@ -5,6 +5,9 @@ labels, or if outside labels form pairs with at least two core labels in it.
 How many outside labels are needed to make all k coordinates good? Only the
 partition of the core induced by each coordinate matters. Labels are taken to be
 determined by these coordinates (squarefree N); the proof in the text is general."""
+if not __debug__:
+    raise SystemExit("Run without -O: the checks are assert statements.")
+
 import itertools
 
 

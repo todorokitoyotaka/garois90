@@ -1,4 +1,7 @@
 """Construct nested orthogonal partitions and test their losses (stdlib)."""
+if not __debug__:
+    raise SystemExit("Run without -O: the checks are assert statements.")
+
 from cmath import exp
 from collections import Counter
 from fractions import Fraction

@@ -1,4 +1,7 @@
 """Count minimum witnesses before/after changing the cyclic generator."""
+if not __debug__:
+    raise SystemExit("Run without -O: the checks are assert statements.")
+
 from math import comb, gcd, prod, sin, pi, isclose
 
 from verify_dimensions import prediction, primes_of, witnesses

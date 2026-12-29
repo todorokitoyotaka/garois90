@@ -1,0 +1,436 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,booktabs,tikz,microtype}
+\usepackage[margin=28mm]{geometry}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\DeclareMathOperator{\tr}{tr}\DeclareMathOperator{\col}{col}\DeclareMathOperator{\Sym}{Sym}
+\newcommand{\T}{\mathsf T}
+\title[A complex advantage hidden from proper subgroups]{Orthogonal splittings of cyclic group representations whose complex advantage vanishes on every proper subgroup}
+\author{todorokitoyotaka}
+\date{December 29, 2026. Draft; not peer reviewed}
+\begin{document}
+\begin{abstract}
+Split a unitary representation of the cyclic group $C_N$ into $p$ mutually orthogonal translates of a complex $2$-plane under a commuting unitary of order $p$, and measure how far the pieces are from being invariant. Allowing complex rather than real rotations can lower the optimal error. We ask for the least number $P(N)$ of parts for which this advantage is positive for $C_N$ but vanishes on restriction to every proper subgroup. If $N$ has $k\ge 3$ distinct prime factors, we prove
+\[
+P(N)=\min\bigl(k+3,\ \floor{k/2}+7\bigr).
+\]
+When the multigraph formed by the characters is required to be connected the answer is $k+3$, so dropping connectivity helps exactly when $k\ge 9$. The problem is equivalent to deciding when the sum of the edge lengths of a multigraph drawn in $\R^3$, normalised by the sum of the squared norms of its vertices, has no planar maximiser. The lower bound combines a counting lemma, close to theorems of Bondy and Bollob\'as on traces of set families, with a finite list of graphs. The finite checks are carried out in exact or outward-rounded integer arithmetic, and the counting lemma is also verified in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Let $H=C_N$ act unitarily on a complex vector space $V$, let $p\ge2$, and let $S$ be a unitary of order dividing $p$ that commutes with $H$. Assume that each eigenspace $V_t=\ker(S-e^{2\pi i t/p})$, $t\in\Z/p$, has dimension $2$. We look for complex $2$-planes $U\subset V$ with
+\begin{equation}\label{eq:split}
+V=U\oplus SU\oplus\dots\oplus S^{p-1}U\qquad\text{(orthogonal direct sum)}
+\end{equation}
+that are as close to $H$-invariant as possible. With $\Pi$ the orthogonal projection onto $U$, the error is
+\[
+E(U)=\frac1{2}\cdot\frac1{|H|}\sum_{h\in H}\norm{(1-\Pi)h\Pi}_F^2 .
+\]
+All pieces $S^rU$ have the same error because $S$ commutes with $H$.
+
+Fix in each $V_t$ an orthonormal basis of $H$-eigenvectors, with characters $\chi^{i}$ and $\chi^{j}$, where $\chi$ generates the dual group and $i,j\in\Z/N$. As recalled in Section~\ref{sec:graph}, the planes in \eqref{eq:split} are parametrised by unitary isomorphisms $B_t\colon\C^2\to V_t$. We call $U$ \emph{real} if, for a suitable orthonormal basis of $\C^2$, all $B_t$ have real matrices in the chosen bases. Let $\gamma\ge0$ be the minimum of $E$ over real $U$ minus the minimum over all $U$; this is the \emph{complex advantage}.
+
+Restricting the action to the subgroup of order $d\mid N$ reduces the exponents modulo $d$, while $V$ and $S$ do not change and $U$ may be chosen anew. We require
+\begin{equation}\label{eq:cond}
+H\text{ acts faithfully},\qquad \gamma(C_N)>0,\qquad \gamma(C_d)=0\ \text{ for every proper divisor } d\mid N .
+\end{equation}
+Let $P(N)$ be the least $p$ for which some choice of exponents satisfies \eqref{eq:cond}.
+
+\begin{theorem}\label{thm:main}
+Let $N$ have $k\ge3$ distinct prime factors. Then
+\[
+P(N)=\begin{cases}k+3,&3\le k\le 8,\\ \floor{k/2}+7,&k\ge 9.\end{cases}
+\]
+\end{theorem}
+
+The exponents are the vertices of a multigraph with one edge $\{i,j\}$ for each $t$. If this multigraph is required to be connected, the least number of parts is $k+3$ for every $k\ge3$ (Proposition~\ref{prop:conn}). The two expressions in Theorem~\ref{thm:main} agree for $k=7,8$; for $k=8$ both are $11$. The first case in which a disconnected multigraph does better is $k=9$, for instance $N=223{,}092{,}870$: a connected multigraph needs $12$ parts, and $11$ suffice without this condition. The reason is that an isolated edge contributes two vertices and can therefore serve two primes.
+
+\subsection*{Outline}
+Section~\ref{sec:graph} reduces the problem to a maximisation over point configurations attached to a multigraph. Section~\ref{sec:tools} gives criteria for $\gamma>0$ and $\gamma=0$. Section~\ref{sec:lower} proves the lower bound for $k\ge9$. Section~\ref{sec:small} treats $k\le8$. Sections~\ref{sec:even} and~\ref{sec:odd} give constructions for even and odd $k$. Section~\ref{sec:comp} states exactly which steps rely on a computer, and Section~\ref{sec:related} discusses related work.
+
+\section{From splittings to multigraphs}\label{sec:graph}
+
+Let $A\colon\C^2\to V$ be an isometry onto $U$ with components $A_t\colon\C^2\to V_t$. The planes $S^rU$ are orthogonal if and only if $\sum_t e^{2\pi i rt/p}A_t^*A_t=\delta_{r0}1$ for all $r$. By Fourier inversion this means $A_t=B_t/\sqrt p$ with $B_t$ unitary, and every such family occurs. Let $P_{t,x}=B_t^*\Pi_{t,x}B_t$, where $\Pi_{t,x}$ projects onto the $\chi^x$-eigenspace in $V_t$. Since $A^*hA=\frac1p\sum_x\chi^x(h)\sum_tP_{t,x}$, orthogonality of characters gives
+\[
+E(U)=1-\frac1{2p^2}\sum_x\tr\Bigl(\bigl(\textstyle\sum_tP_{t,x}\bigr)^2\Bigr).
+\]
+If $V_t$ has exponents $i\ne j$, write $P_{t,i}=\frac12(1+X_t)$ and $P_{t,j}=\frac12(1-X_t)$, with $X_t$ Hermitian, traceless and $X_t^2=1$. Such $X_t$ correspond to unit vectors in $\R^3$, and the real symmetric ones to unit vectors in a fixed plane.
+
+Let $G$ be the multigraph whose vertices are the exponents that occur, with one edge $e_t=ij$ for each $t$; it has $p$ edges, and $i=j$ gives a loop. Orient the edges arbitrarily. For unit vectors $x_e\in\R^r$ let $z_i$ be the sum of $x_e$ over edges leaving $i$ minus the sum over edges entering $i$; loops contribute $0$. If $r_i$ is the degree of $i$, then $\sum_tP_{t,i}$ corresponds to $\frac12(r_i+z_i)$, so
+\begin{equation}\label{eq:F}
+E=1-\frac1{4p^2}\Bigl(\sum_ir_i^2+\sum_i\norm{z_i}^2\Bigr),\qquad
+\gamma(G)=\frac{F_3(G)-F_2(G)}{4p^2},\quad F_r(G)=\max_{x_e\in S^{r-1}}\sum_i\norm{z_i}^2 .
+\end{equation}
+
+Since $\norm z^2=\max_y(2\ip zy-\norm y^2)$, exchanging maxima gives
+\begin{equation}\label{eq:dual}
+F_r(G)=\max_{y\colon V(G)\to\R^r}\Bigl(2\sum_{ij\in E(G)}\norm{y_i-y_j}-\sum_i\norm{y_i}^2\Bigr).
+\end{equation}
+Optimising over the scale of $y$, one can also write $F_r(G)=\max L(y)^2$ over $y$ with $\sum_i\norm{y_i}^2=1$, where $L(y)=\sum_{ij\in E(G)}\norm{y_i-y_j}$. So the question is whether the maximum of $L$ over normalised configurations in $\R^3$ is attained in a plane. Three consequences of \eqref{eq:dual} will be used constantly.
+\begin{itemize}
+\item $F_r$ is additive over connected components, and loops can be deleted without changing $F_3-F_2$. In particular $\gamma(G)>0$ if and only if some component has $F_3>F_2$. We call a graph \emph{flat} if $F_2=F_3$ and \emph{positive} otherwise.
+\item Suppose $i$ is joined by $b$ parallel edges to a vertex $l$ that has no other neighbour. Maximising over $y_l$ gives $2b\norm{y_i}+b^2$. So such \emph{pendant} edges act as a load on $i$.
+\item Restriction to $C_d$ replaces $G$ by the quotient in which exponents congruent modulo $d$ are identified.
+\end{itemize}
+For a loopless multigraph with edge multiplicities $w_{ij}$ and real loads $s_i\ge0$ we therefore study
+\begin{equation}\label{eq:f}
+f(y)=2\sum_{i<j}w_{ij}\norm{y_i-y_j}+2\sum_is_i\norm{y_i}-\sum_i\norm{y_i}^2 ,
+\end{equation}
+and call the loaded graph flat or positive accordingly.
+
+\section{Criteria for flatness and positivity}\label{sec:tools}
+
+\subsection{The matrix $M$}
+At a maximiser $y$ of \eqref{eq:f} we have $y_i\ne y_j$ if $w_{ij}>0$, and $y_i\ne0$ if $s_i>0$: otherwise replace $y_i$ by $y_i\pm\varepsilon u$ and average the two values; the vanishing norm gains a term of order $\varepsilon$, the other norms do not decrease on average by convexity, and the quadratic term costs $\varepsilon^2$. Put
+\[
+M_{ij}=\frac{w_{ij}}{\norm{y_i-y_j}}\ (i\ne j),\qquad M_{ii}=1-\frac{s_i}{\norm{y_i}}-\sum_{j\ne i}M_{ij},
+\]
+with terms of zero weight read as $0$. If $Y$ is the matrix with rows $y_i$, then $y$ is critical if and only if $MY=0$.
+
+\begin{lemma}\label{lem:M}
+\begin{enumerate}
+\item[(a)] If $y$ is critical and $M\succeq0$, then $y$ maximises $f$ in every dimension.
+\item[(b)] If moreover $Y$ has three columns, $\ker M=\col(Y)$ has dimension $3$, and the matrices $xx^\T$, for $x=y_i-y_j$ with $w_{ij}>0$, span $\Sym(3)$, then the graph is positive.
+\item[(c)] If the graph is positive, there is a maximiser with $M\succeq0$ and $\dim\ker M\ge3$. Hence, if there are $v$ vertices, there are $u_i\in\R^{v-3}$ with $M_{ij}=\ip{u_i}{u_j}$. In particular $\ip{u_i}{u_j}$ is positive if $i,j$ are adjacent and $0$ if they are distinct and not adjacent.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Apply $2\norm z\le\norm z^2/c+c$ to every norm in $f(y')$, with $c$ the length of the corresponding vector at $y$. This gives $f(y')\le f(y)-\tr(Y'^\T MY')$.
+
+(b) If a planar $y'$ were also a maximiser, equality in (a) would force $MY'=0$, so $Y'=YA$ for a $3\times2$ matrix $A$, and all edge lengths would agree. Then $x^\T(AA^\T-1)x=0$ for all edge vectors $x$, so $AA^\T=1$, which is impossible.
+
+(c) Take a maximiser among configurations of arbitrary dimension (dimension $v$ suffices). If its rank were at most $2$ the graph would be flat, so $\dim\ker M\ge3$. Moving $y$ by $\varepsilon z$ in a new orthogonal direction changes $f$ by $-\varepsilon^2z^\T Mz+O(\varepsilon^4)$, so $M\succeq0$.
+\end{proof}
+
+\subsection{Four vertices}
+\begin{lemma}\label{lem:A1}
+Let a connected loaded graph with four vertices be positive. Then every two vertices are adjacent, and there are $\alpha_i\in(0,1]$, with $\alpha_i=1$ if $s_i=0$, such that for all distinct $i,j,l$
+\begin{equation}\label{eq:A1}
+w_{ij}\alpha_l<w_{il}\alpha_j+w_{jl}\alpha_i .
+\end{equation}
+In particular the graph is flat if some unloaded $l$ and some $i,j$ satisfy $w_{ij}\ge w_{il}+w_{jl}$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:M}(c), $M=uu^\T$ with $u\in\R^4$. If $u_i=0$ then row $i$ of $M$ vanishes and $i$ is isolated; so all $u_i\ne0$, and all pairs are adjacent. Since $M_{01}M_{12}M_{20}>0$ and so on, we may take $u>0$. Let $\alpha_i=1-s_i/\norm{y_i}$ be the row sums. Then $\alpha_i=u_i\sigma$ with $\sigma=\sum u_j$, so $\alpha_i>0$ and $\norm{y_i-y_j}=w_{ij}\sigma^2/(\alpha_i\alpha_j)$. The only linear relation among the $y_i$ is $\sum u_iy_i=0$, whose coefficients have non-zero sum, so the points are affinely independent and the triangle inequalities are strict. This is \eqref{eq:A1}. In the last statement $\alpha_l=1$, and \eqref{eq:A1} would give $w_{ij}<w_{il}\alpha_j+w_{jl}\alpha_i\le w_{il}+w_{jl}$.
+\end{proof}
+
+\begin{lemma}\label{lem:K4}
+The graph $K_4$ with simple edges and loads $s_i$ is positive if and only if there are $\alpha\in(0,1]^4$ such that, with $\Sigma=\sum_i\alpha_i$,
+\[
+s_i=(1-\alpha_i)n_i,\qquad n_i^2=\frac{\Sigma}{\alpha_i^2}\sum_{j\ne i}\frac1{\alpha_j}-\sum_{j<l}\frac1{\alpha_j\alpha_l},\qquad
+\Bigl(\sum_i\alpha_i^2\Bigr)^2>3\sum_i\alpha_i^4 .
+\]
+\end{lemma}
+\begin{proof}
+If the graph is positive, take $\alpha$ as in the previous proof; $\sigma^2=\Sigma$. The origin is the barycentre of the $y_i$ with weights $\alpha_i/\Sigma$, and the formula for the distance to a barycentre gives $\norm{y_i}=n_i$. Up to a positive factor, the Cayley--Menger determinant of four points at distances $\Sigma/(\alpha_i\alpha_j)$ is $(\sum\alpha_i^2)^2-3\sum\alpha_i^4$, which is therefore positive.
+
+Conversely, the set of $(\alpha_i^2)$ satisfying the inequality in the positive orthant is convex and contains $(1,1,1,1)$. The Gram matrix of edge vectors that the distances $\Sigma/(\alpha_i\alpha_j)$ prescribe is positive definite at that point, and its determinant does not vanish on this connected set. So it is positive definite throughout, and a tetrahedron with the distances $\Sigma/(\alpha_i\alpha_j)$ exists. Put its weighted barycentre at the origin. Then $\norm{y_i}=n_i$, the configuration is critical, and $M=uu^\T\succeq0$ with $u_i=\alpha_i/\sqrt\Sigma$. The six edges of a tetrahedron determine it, so the matrices $xx^\T$ span $\Sym(3)$, and Lemma~\ref{lem:M}(b) applies.
+\end{proof}
+
+\begin{corollary}\label{cor:t}
+$K_4$ with an arbitrary real load $t\ge0$ at one vertex and no other load is positive.
+\end{corollary}
+\begin{proof}
+Take $\alpha=(a,1,1,1)$ with $0<a\le1$. The inequality reads $(a^2+3)^2>3(a^4+3)$, that is $a^2<3$. By Lemma~\ref{lem:K4}, $n_0^2=3(a+3)/a^2-(3/a+3)=3(3-a^2)/a^2$. So the load at the first vertex is $(1-a)\sqrt{3(3-a^2)}/a$, which is continuous in $a$, vanishes at $a=1$ and tends to infinity as $a\to0$. The other loads are $0$.
+\end{proof}
+
+\subsection{Flat graphs}
+In \eqref{eq:f}, suppose that every $y\colon V\to\R^3$ admits $y'\colon V\to\R^2$ with $\norm{y'_i}=\norm{y_i}$ for all $i$ and $\norm{y'_i-y'_j}\ge\norm{y_i-y_j}$ for every edge. We then say that the graph is \emph{foldable}. A foldable graph is flat for all multiplicities and all loads. Since norms are kept, only the angles between adjacent vectors matter, and they must not decrease. (A zero vector is given an arbitrary direction.)
+
+\begin{lemma}\label{lem:almost}
+If $G-h$ is bipartite for some vertex $h$, then $G$ is foldable.
+\end{lemma}
+\begin{proof}
+Let $\sigma_i=\pm1$ be constant on the two sides of $G-h$ and $\sigma_h=1$. Let $\theta_i\in[0,\pi]$ be the angle between $y_h$ and $\sigma_iy_i$, and put $y'_i=\sigma_i\norm{y_i}(\cos\theta_i,\sin\theta_i)$. Angles at edges through $h$ are unchanged. For another edge $ij$ we have $\sigma_i=-\sigma_j$, so its angle is $\pi$ minus the angle between $\sigma_iy_i$ and $\sigma_jy_j$. The latter becomes $|\theta_i-\theta_j|$, which is not larger than before by the triangle inequality on the sphere.
+\end{proof}
+
+By Lemma~\ref{lem:almost}, a graph is foldable if at most three of its vertices remain after repeatedly removing vertices with at most one neighbour.
+
+\begin{lemma}\label{lem:series}
+Let the simple graph underlying $G$ contain no subdivision of $K_4$ and have cyclomatic number at most $3$. Then $G$ is foldable.
+\end{lemma}
+\begin{proof}
+Multiplicities do not matter. A vertex with one neighbour can be placed last, opposite to its neighbour. If two graphs share one vertex, fold them separately and rotate one of them so that the shared vertices agree. So we may assume that $G$ is $2$-connected.
+
+We use the following observation. Let $a=q_0,q_1,\dots,q_L=b$ be a path, and let $\psi_j$ be the angle between $(-1)^{j-1}q_{j-1}$ and $(-1)^jq_j$, which is $\pi$ minus the angle of the $j$-th edge. If $a$ and $(-1)^Lb$ are placed in the plane at an angle at most $\sum\psi_j$, the interior vertices can be placed with signed steps at most $\psi_j$, that is, without decreasing any edge angle. In $\R^3$ the angle between $a$ and $(-1)^Lb$ is at most $\sum\psi_j$. So a path can always be folded if the angle between its ends is kept, and if the angle between $a$ and $(-1)^Lb$ becomes smaller.
+
+A cycle, and any number of paths joining two vertices $a,b$, are folded by keeping one angle. To see what else can occur, suppress the vertices of degree $2$ in a $2$-connected graph that is not a cycle. This gives a loopless multigraph with minimal degree at least $3$ and the same cyclomatic number $b\le3$, so $\sum(\deg-2)=2b-2\le4$ and there are at most four vertices. Two vertices are joined by parallel paths. Three vertices have degrees $4,3,3$, and the multiplicities are $2,2,1$. Four vertices all have degree $3$; if the multigraph is simple it is $K_4$, which is excluded, and otherwise a double edge forces, by $2$-connectedness, a second double edge between the other two vertices and two disjoint edges joining the two pairs. So the remaining graphs consist of two paths joining $a,b$, two paths joining $c,d$, one path joining $b,c$ and one path joining $d,a$, where one of the last two may have length $0$. Replace $c$ by $-c$ if the path from $b$ to $c$ has odd length, and $d$ by $-d$ if the path from $a$ to $d$ has odd length. After this change, let $\psi$ be the angle between $b,c$ and $\psi'$ the angle between $a,d$; by the observation, both paths can be folded if these two angles do not increase. Let $\alpha$ and $\beta$ be the angles between $a,b$ and between $c,d$, which we keep. Then $|\alpha-\beta|\le\psi+\psi'$. Place $b,a,c,d$ in the plane at the angles $0,\alpha,t,t+\beta$, with $|t|\le\psi$ and $|t+\beta-\alpha|\le\psi'$. Such a $t$ exists.
+\end{proof}
+
+\begin{lemma}\label{lem:excess}
+A positive connected loopless multigraph with $v$ vertices and $e$ edges satisfies $e\ge v+2$ and $v\ge4$. Hence $2e-v-8\ge v-4\ge0$.
+\end{lemma}
+\begin{proof}
+If $e\le v+1$, the cyclomatic number is at most $2$ and there is no subdivision of $K_4$, so Lemma~\ref{lem:series} applies. If $v\le3$, Lemma~\ref{lem:almost} applies.
+\end{proof}
+
+\subsection{Attaching graphs at one vertex}
+\begin{lemma}\label{lem:attach}
+Let $C$ be a connected graph whose underlying simple graph contains no subdivision of $K_4$ and has cyclomatic number at most $3$. Then the graph obtained by identifying a vertex of $C$ with a vertex of $K_4$ is positive.
+\end{lemma}
+\begin{proof}
+Let $y_0$ be the position of the common vertex, and let $\varphi(y_0)$ be the maximum, over the positions of all other vertices of $C$, of the terms of \eqref{eq:f} coming from $C$. Here the term $-\norm{y_0}^2$ is counted with $K_4$ and not with $C$. By Lemma~\ref{lem:series} the value is the same in dimensions $2$ and $3$. It is a maximum of convex functions of $y_0$, hence convex, and it is invariant under rotation. So $\varphi=\varphi(\norm{y_0})$ is convex and non-decreasing, and $\varphi(\rho)=\max_{t\ge0}(2t\rho-\psi(t))$ for some function $\psi$. Let $y$ be a planar maximiser for the whole graph, and choose $t$ attaining the maximum at $\rho=\norm{y_0}$. The planar maximum equals the value at $y$ for $K_4$ with load $t$, minus $\psi(t)$. By Corollary~\ref{cor:t} the load-$t$ problem has a strictly larger value in $\R^3$, and replacing $\varphi$ by $2t\rho-\psi(t)$ can only decrease the objective.
+\end{proof}
+
+\begin{lemma}\label{lem:tail}
+Suppose that $C$ is attached to $G_0$ at $i$, that $i$ has only one neighbour $z$ in $C$, and that the edge $iz$ is simple. If $C-i$ is foldable, then the resulting graph is positive if and only if $G_0$ with one pendant edge at $i$ is positive.
+\end{lemma}
+\begin{proof}
+The terms coming from $C-i$, maximised over all vertices except $z$, depend only on $\norm z$; call them $g(\norm z)$. Then $\max_z(2\norm{y_i-z}+g(\norm z))=2\norm{y_i}+\max_\rho(2\rho+g(\rho))$, attained with $z$ opposite to $y_i$. The last term is a constant.
+\end{proof}
+
+\section{The lower bound}\label{sec:lower}
+
+Let $G$ satisfy \eqref{eq:cond}, with $v$ vertices and $p$ edges. Let $G_0$ be a positive component, with $v_0$ vertices and $e_0$ edges, and put
+\[
+c=2e_0-v_0-8,\qquad x_C=2e_C-v_C\ \text{ for every other component }C,\qquad s=v-k-1 .
+\]
+By Lemma~\ref{lem:excess}, applied after deleting loops, $c\ge v_0-4\ge0$. Also $x_C\ge e_C-1\ge0$, with $x_C=0$ if and only if $C$ is a single edge. Adding up,
+\begin{equation}\label{eq:budget}
+c+s+\sum_Cx_C=2p-k-9 .
+\end{equation}
+
+\subsection{Counting merging primes}
+For a prime $q\mid N$, a \emph{$q$-pair} is a pair of distinct vertices of $G$ that are congruent modulo $N/q$. Such vertices have the same residues modulo the full powers of all other primes. If there were no $q$-pair, then restriction to the subgroup of order $N/q$ would not change $G$. So every prime factor $q$ has a $q$-pair.
+
+\begin{lemma}\label{lem:count}
+We have $s\ge0$, and the number $D$ of primes with at least two pairs satisfies $D\le2s$.
+\end{lemma}
+\begin{proof}
+Colour each $q$-pair, viewed as an edge on $V(G)$, with colour $q$. Going round a cycle, each residue returns to its initial value, so
+\begin{equation}\label{eq:cycle}
+\text{a colour that occurs in a cycle occurs there at least twice.}
+\end{equation}
+Choosing one pair for each colour gives a forest, so $v\ge k+1$.
+
+We prove $D\le2s$ by induction, in a slightly more general setting, because $N/q$ may have as many prime factors as $N$. For each prime power $q^e$ exactly dividing $N$ write the residue modulo $q^e$ as $r_q+q^{e-1}d_q$ with $0\le r_q<q^{e-1}$ and $0\le d_q<q$. By the Chinese remainder theorem a label is determined by its \emph{digits} $(d_q)_q$ and its \emph{residual part} $(r_q)_q$, and a $q$-pair consists of two labels that differ in the digit $d_q$ only. Consider any finite set of $v$ labels with $k$ digits and a residual part, such that every digit has at least one pair. We show $D\le2s$ for such sets by induction on the number $k$ of digits. Statement \eqref{eq:cycle} and the inequality $s\ge0$ hold for them by the same argument.
+
+This is clear if $D=0$. Otherwise let $q$ be a colour with at least two pairs. Drop the digit $d_q$, keep the residual part, and identify labels that have become equal. Let $m\ge1$ be the number of classes with at least two elements and $r\ge m$ the number of labels lost. The other $k-1$ colours still have pairs. The new value of $s$ is $s'=(v-r)-(k-1)-1=s+1-r$. Consider a colour $q'\ne q$ that had at least two pairs and now has only one. The two ends of a $q'$-pair have the same digit $d_q$. Two different $q'$-pairs with the same image therefore have different digits $d_q$, so both ends of the image are classes with at least two elements. Such colours form a graph on the $m$ non-trivial classes in which every colour has one pair, hence a forest by \eqref{eq:cycle}, so there are at most $m-1$ of them. Thus $D\le D'+m\le2s'+m=2(s+1-r)+m$. If $m\ge2$ this is at most $2s+2-m\le2s$. If $m=1$, the only non-trivial class contains two $q$-pairs, so $r\ge2$ and $D\le2s-1$.
+\end{proof}
+
+This general form is the one verified in Lean (Section~\ref{sec:comp}). In the binary case $s\ge0$ is Bondy's theorem, and the bound on $D$ follows from a theorem of Bollob\'as; see Section~\ref{sec:related}.
+
+\subsection{Primes with a single pair}
+\begin{proposition}\label{prop:finite}
+Let $G_0$ be a positive connected loopless multigraph and $C$ a connected loopless multigraph, with $c=2e_0-v_0-8$ and $x=2e_C-v_C$ satisfying $c+x\le3$. Then identifying any vertex of $C$ with any vertex of $G_0$ gives a positive graph.
+\end{proposition}
+\begin{proof}
+If $C$ has only one vertex, the identification leaves $G_0$ unchanged. Otherwise $e_C\ge1$, so $x\ge e_C-1\ge0$ and $c\le3$.
+
+We show that $G_0$ contains a subdivision of $K_4$. Let $b=e_0-v_0+1$, so $c=e_0+b-9\le3$. If the underlying simple graph has cyclomatic number at most $3$, use Lemma~\ref{lem:series}. If it is $4$, then $e_0\le8$ and the simple graph has $v_0+3$ edges. This forces $v_0=5$ and $e_0=8$, and a simple graph with five vertices and more than $2\cdot5-3=7$ edges contains a subdivision of $K_4$. It cannot be larger, since then $e_0\le7$ and $v_0\le3$.
+
+Connected multigraphs with $c\le3$ containing a subdivision of $K_4$ are obtained from $K_4$ by subdividing edges and adding pendant edges, which raise $c$ by $1$, and by adding edges between existing vertices, which raises $c$ by $2$. There are $54$ of them up to isomorphism. Lemma~\ref{lem:almost} shows that $32$ are flat, and the last statement of Lemma~\ref{lem:A1} shows that $3$ more are flat. The remaining $19$ include all possible $G_0$.
+
+The connected loopless graphs $C$ with at least one edge and $x\le3$ are the trees with at most four edges, the double edge, the double edge with a pendant edge, and the triangle. For the triangle, $x=3$ and $c=0$, so $G_0=K_4$ and Lemma~\ref{lem:attach} applies. In the other cases there are $57$ resulting graphs up to isomorphism. For each of them, interval arithmetic proves the existence of a critical configuration satisfying the hypotheses of Lemma~\ref{lem:M}(b); see Section~\ref{sec:comp}.
+\end{proof}
+
+\begin{proposition}\label{prop:ineq}
+If $2p-k-9\le3$, then $k\le c+3+D\le c+3+2s$.
+\end{proposition}
+\begin{proof}
+If another component were positive, \eqref{eq:budget} would contain a term $x_C\ge8$. So $G_0$ is the only positive component. Let $q$ have exactly one pair $\{x,y\}$. Restriction to the subgroup of order $N/q$ identifies $x$ with $y$ and changes nothing else. If neither lies in $G_0$, then $G_0$ remains a component and $\gamma>0$. If exactly one lies in $G_0$, then a component $C$ is attached to $G_0$ at one vertex. By \eqref{eq:budget} and Proposition~\ref{prop:finite} we again have $\gamma>0$; deleting loops only decreases $c$ and $x_C$, and $C$ may become a single vertex. Both cases contradict \eqref{eq:cond}, so $x$ and $y$ both lie in $G_0$. By \eqref{eq:cycle} the pairs of these primes form a forest on $V(G_0)$, so there are at most $v_0-1\le c+3$ of them. All other primes are counted by $D$.
+\end{proof}
+
+\begin{corollary}\label{cor:lower}
+If $k\ge9$, then $P(N)\ge\floor{k/2}+7$.
+\end{corollary}
+\begin{proof}
+Suppose $p\le\floor{k/2}+6$. Then $2p-k-9$ is at most $3$ for even $k$ and at most $2$ for odd $k$. By Proposition~\ref{prop:ineq} and \eqref{eq:budget}, $k\le3+2(c+s)\le3+2(2p-k-9)$, which is at most $9$ for even $k$ and at most $7$ for odd $k$. This contradicts $k\ge9$.
+\end{proof}
+
+\section{Connected multigraphs and small $k$}\label{sec:small}
+
+Write $q_1,\dots,q_k$ for the prime factors of $N$ and $a_i=N/q_i$. Modulo a divisor $d$ of $N$, the element $a_i$ vanishes if and only if $q_i\mid N/d$. The elements $a_i$ that do not vanish have distinct prime orders. So a sum of some of them, with coefficients prime to their orders, is not zero. For a proper divisor $d$ at least one $a_i$ vanishes. In all constructions we list labels in $\Z/N$ and finally add $1$ to every label. Then the exponent $1$ occurs, so the action is faithful, and congruences between labels do not change.
+
+\begin{proposition}\label{prop:conn}
+Let $k\ge3$. The least $p$ for which a connected multigraph satisfies \eqref{eq:cond} is $k+3$. In particular $P(N)\le k+3$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:count}, $v\ge k+1$, and by Lemma~\ref{lem:excess}, applied after deleting loops, $p\ge v+2\ge k+3$.
+
+For the converse take all six edges on $0,a_1,a_2,a_3$ and the edges from $0$ to $a_1+a_i$ for $4\le i\le k$. This has $k+3$ edges and is positive by Corollary~\ref{cor:t}. Pass to a proper subgroup. If one of $a_1,a_2,a_3$ vanishes, at most three vertices are left apart from pendant ones, so the graph is flat by Lemma~\ref{lem:almost}. Otherwise some $a_i$ with $i\ge4$ vanishes, and the corresponding edge becomes a further edge between $0$ and $a_1$. Loads occur only at $0$. So Lemma~\ref{lem:A1}, with $l=a_2$ and $\{i,j\}=\{0,a_1\}$, shows that the graph is flat.
+\end{proof}
+
+\begin{proposition}\label{prop:small}
+If $3\le k\le8$, then $P(N)=k+3$.
+\end{proposition}
+\begin{proof}
+Suppose $p\le k+2$, so that $2p-k-9\le k-5\le3$. For $k\le4$ this is negative, contradicting \eqref{eq:budget}. For $k=5,6$, Proposition~\ref{prop:ineq} gives $k\le3+2(k-5)$, which is false. If $k\in\{7,8\}$ and $p\le k+1$, then $2p-k-9\le k-7$ and $k\le3+2(k-7)$, which is false. So let $k\in\{7,8\}$ and $p=k+2$. Then $c+s+\sum x_C=k-5$ and $k\le c+3+2s$. The solutions are
+\[
+(k;c,s)=(7;0,2),\quad(8;0,3),\quad(8;1,2),\qquad\text{all with }\sum x_C=0 .
+\]
+So all components other than $G_0$ are single edges. Let $S=k-D$ be the number of primes with one pair. By the proof of Proposition~\ref{prop:ineq} their pairs lie in $G_0$ and form a forest there. Call the vertices outside $G_0$ \emph{outer}. An \emph{attachment} of $q$ is a $q$-pair consisting of a vertex of $G_0$ and an outer vertex.
+
+\emph{Observation.} Suppose that all vertices of $G_0$ have the same residue modulo the full power of $q$. Then an outer vertex $x$ with an attachment of $q$ has no attachment of another prime $q'$: the vertex of $G_0$ in a $q'$-pair with $x$ would have the $q$-residue of $x$, which differs from that of $G_0$. We say that $G_0$ is \emph{constant} at such $q$.
+
+\emph{Case $c=0$.} Here $G_0=K_4$. If a prime $q$ does not identify two vertices of $G_0$, then it has attachments at two different vertices of $G_0$. Otherwise the restricted graph is, up to flat components, $K_4$ with a graph attached at a single vertex. That graph comes from at most four single edges by identifying vertices, so it is a graph as in Lemma~\ref{lem:attach}, and $\gamma>0$. So each constant prime needs two outer vertices of its own.
+
+For $k=7$ we have $D\le4$ and $S\le3$, hence $S=3$ and $D=4$. The three single pairs connect $G_0$, which is constant at the other four primes. This requires $8$ outer vertices, but there are three single edges and so only $6$.
+
+For $k=8$ there are four single edges and $8$ outer vertices. As $D\le6$ and $S\le3$, either $S=3$ or $S=2$. If $S=3$, then $G_0$ is constant at five primes, which requires $10$ outer vertices. Let $S=2$. The two single pairs divide $V(G_0)$ into two parts, on each of which the other six primes are constant. Let $Z$ be the set of those among the six at which the parts have different residues.
+\begin{itemize}
+\item If $|Z|\le1$, at least five primes are constant and $10$ outer vertices are required.
+\item If $|Z|\ge2$, none of the six primes identifies two vertices of $G_0$: within a part this is excluded because the residues agree, and between the parts because at least two residues differ. An outer vertex can have attachments of two different primes $q,q'$ among the six only if $Z=\{q,q'\}$. If $|Z|\ge3$, this requires $12$ outer vertices. If $|Z|=2$, the four constant primes use up all $8$ outer vertices, and by the observation none of these has an attachment of a prime in $Z$.
+\end{itemize}
+
+\emph{Case $c=1$.} Here $k=8$, $S\le v_0-1\le4$ and $D\le4$, so $S=D=4$ and $v_0=5$. The four single pairs connect $G_0$, which is constant at the other four primes. There are three single edges and $6$ outer vertices. By the observation some prime $q$ of these four has at most one attachment. If it has none, $G_0$ remains a component. If it has one, then after restriction one outer vertex $z'$, belonging to an edge $z'z$, is identified with a vertex $i$ of $G_0$. The vertex $z$ may be identified with other outer vertices, but not with a vertex of $G_0$. The part attached beyond $z$ consists of at most two edges, so it is foldable. By Lemma~\ref{lem:tail} the graph is positive if and only if $G_0$ with one pendant edge at $i$ is, and this holds by Proposition~\ref{prop:finite}. In both cases $\gamma>0$, a contradiction.
+\end{proof}
+
+\section{Construction for even $k$}\label{sec:even}
+
+\begin{lemma}\label{lem:32}
+Consider $K_4$ with loads $(s_0,s_1,0,0)$. It is positive for $(3,2)$. It is flat if $s_0\ge4$, $s_1\ge2$, and also if $s_0\ge3$, $s_1\ge3$.
+\end{lemma}
+\begin{proof}
+In Lemma~\ref{lem:K4} we have $\alpha=(a,b,1,1)$. The inequality becomes
+\[
+\Omega:\quad a^4+b^4-a^2b^2-2a^2-2b^2+1<0,\qquad\text{and}\qquad
+n_0^2=\frac{(b+2)(2b+1-a^2)}{a^2b},
+\]
+with $n_1^2$ obtained by exchanging $a$ and $b$.
+
+The box $[0.490,0.496]\times[0.587,0.593]$ is contained in $\Omega$. On its sides $a=\mathrm{const}$ the function $(1-a)n_0-3$ has opposite constant signs, and on its sides $b=\mathrm{const}$ so has $(1-b)n_1-2$. By the Poincar\'e--Miranda theorem there is a solution in the box. This proves the first statement.
+
+For the second we show that no point of $\Omega\cap(0,1]^2$ gives loads at least $(4,2)$ or at least $(3,3)$. If $a\le1/8$, then $(1-b^2)^2<3a^2$ in $\Omega$, so $1-b<\sqrt3\,a$ and $(1-b)^2(a+2)(2a+1-b^2)<3(2+\sqrt3)(a+2)a^3<4ab^2$. This says $s_1<2$. The case $b\le1/8$ is symmetric. The rest of the square is divided into boxes. For each box, rational interval arithmetic shows that it is disjoint from $\Omega$ or that one of the loads is too small. This takes $127$ and $107$ boxes.
+\end{proof}
+
+\begin{proposition}
+If $k\ge8$ is even, then $P(N)\le k/2+7$.
+\end{proposition}
+\begin{proof}
+Take the following edges.
+\begin{enumerate}
+\item All six edges on $0,a_1,a_2,a_3$.
+\item The edges from $0$ to $a_1+a_i$ for $i=4,5,6$, and from $a_1$ to $a_i$ for $i=7,8$.
+\item For a partition of $\{9,\dots,k\}$ into pairs $\{i,j\}$, the edges from $a_i$ to $a_1+a_j$.
+\end{enumerate}
+The number of edges is $6+5+(k-8)/2=k/2+7$. The graph is positive by Lemma~\ref{lem:32}. Pass to a proper subgroup. If one of $a_1,a_2,a_3$ vanishes, use Lemma~\ref{lem:almost}. Otherwise, if some $a_i$ with $4\le i\le8$ vanishes, or both $a_i,a_j$ vanish for a pair in (3), then the edge between $0$ and $a_1$ becomes multiple. The vertices $a_2$ and $a_3$ carry no load, so the graph is flat by Lemma~\ref{lem:A1} with $l=a_3$. In the remaining case the five pendant edges in (2) are intact and at least one more pendant edge is attached to $0$ or $a_1$. The graph is flat by Lemma~\ref{lem:32}.
+\end{proof}
+
+\section{Construction for odd $k$}\label{sec:odd}
+
+Let $\mathcal H$ be the graph on $\{0,\dots,5\}$ with the nine edges $01,02,12,03,13,24,34,25,45$ (Figure~\ref{fig:H}).
+
+\begin{figure}[ht]
+\begin{tikzpicture}[every node/.style={circle,draw,fill=white,inner sep=1.6pt,font=\small},scale=1.15]
+\node (0) at (-1.6,1) {0};\node (1) at (-1.6,-1) {1};\node (2) at (0,1) {2};\node (3) at (0,-1) {3};
+\node (4) at (1.6,-1) {4};\node (5) at (1.6,1) {5};
+\foreach \a/\b in {0/1,0/2,1/2,0/3,1/3,2/4,3/4,2/5,4/5}\draw (\a)--(\b);
+\end{tikzpicture}
+\caption{The graph $\mathcal H$. Pendant edges are attached at the vertices $2$ and $4$.}\label{fig:H}
+\end{figure}
+
+\begin{proposition}\label{prop:odd}
+If $k\ge9$ is odd, then $P(N)\le(k+13)/2=\floor{k/2}+7$.
+\end{proposition}
+
+Give the vertices $0,\dots,5$ the labels $0,a_1,a_2,a_3,a_4,a_2+a_5$ and take the edges of $\mathcal H$. Partition $\{6,\dots,k\}$ into pairs $\{i,j\}$, and for each pair add the edge from $a_2+a_i$ to $a_4+a_j$. There are $9+(k-5)/2=(k+13)/2$ edges. Pass to a proper subgroup. If exactly one of $a_i,a_j$ vanishes for some pair, its edge becomes pendant at vertex $2$ or $4$; if both vanish, it becomes a further edge $24$. So Proposition~\ref{prop:odd} follows from three statements.
+\begin{enumerate}
+\item[(i)] $\mathcal H$ is positive.
+\item[(ii)] If at least one of $a_1,\dots,a_5$ vanishes, the resulting quotient of $\mathcal H$ is flat for every number of pendant edges at the images of $2$ and $4$ and every number of further edges between these images.
+\item[(iii)] $\mathcal H$ with $s_2$ and $s_4$ pendant edges at $2$ and $4$ and $d$ further edges $24$ is flat unless $s_2=s_4=d=0$.
+\end{enumerate}
+
+\subsection*{Proof of (i)} By interval arithmetic, there is a critical configuration that satisfies the hypotheses of Lemma~\ref{lem:M}(b).
+
+\subsection*{Proof of (ii)} The set of vanishing $a_i$ gives $31$ quotients. Suppose one is positive for some loads, and take $u_i\in\R^{v-3}$ as in Lemma~\ref{lem:M}(c). No $u_i$ is zero, since the graph is connected. With at most three vertices this is a contradiction. With four vertices, non-adjacent vertices would give $u_iu_j=0$; if all pairs are adjacent, there are an unloaded $l$ and $i,j$ with $w_{ij}\ge w_{il}+w_{jl}$, where $il$ and $jl$ are not the edge that receives further copies, and Lemma~\ref{lem:A1} applies. With five vertices the $u_i$ lie in a plane and non-adjacent ones are orthogonal. These relations determine which vectors are parallel. In all cases but one, two adjacent vertices have orthogonal vectors, or the orthogonality relations are inconsistent. These statements are checked by a short exhaustive program. The remaining quotient identifies $5$ with $2$. There $u_0$ and $u_1$ are orthogonal to $u_4$, hence parallel. Both $u_2$ and $u_3$ have positive inner product with $u_0$ and with $u_4$. Since $u_0\perp u_4$, it follows that $\ip{u_2}{u_3}>0$. But $2$ and $3$ are not adjacent.
+
+\subsection*{Proof of (iii)} Suppose the graph is positive, and take $M$ and $u_i\in\R^3$ as in Lemma~\ref{lem:M}(c). Write $a=M_{25}$, $b=M_{45}$, $t=M_{24}$. Vertex $5$ has no load, so $\norm{u_5}^2=1-a-b>0$.
+
+\begin{lemma}\label{lem:t}
+$t<ab/(1-a-b)$.
+\end{lemma}
+\begin{proof}
+If $u_0,u_1$ were independent, $u_4$ and $u_5$, being orthogonal to both, would be parallel. As $u_3\perp u_5$, this would give $u_3\perp u_4$, contradicting the edge $34$. So $u_0$ and $u_1$ are parallel, say to the first basis vector $\epsilon_1$, with positive inner product. Then $u_4,u_5\perp\epsilon_1$. Let $\epsilon_2=u_5/\norm{u_5}$, and choose $\epsilon_3$ so that the $\epsilon_3$-component of $u_3$ is positive; it is not zero because $u_3\perp\epsilon_2$, $u_4\perp\epsilon_1$ and $\ip{u_3}{u_4}>0$. For the same reason the $\epsilon_3$-component of $u_4$ is positive. The $\epsilon_1$-components of $u_2$ and $u_3$ are non-zero of the same sign. Since $\ip{u_2}{u_3}=0$ and $u_3\perp\epsilon_2$, the $\epsilon_3$-component of $u_2$ is negative. So $t=\ip{u_2}{u_4}$ is less than the product of the $\epsilon_2$-components, which is $ab/\norm{u_5}^2$.
+\end{proof}
+
+\emph{The case $d\ge1$.} From $\norm{y_2-y_4}\le\norm{y_2-y_5}+\norm{y_5-y_4}$ we get $(1+d)/t\le1/a+1/b$, that is
+\begin{equation}\label{eq:tlow}
+t\ge\frac{(1+d)ab}{a+b}.
+\end{equation}
+With Lemma~\ref{lem:t} this gives $a+b>(1+d)/(2+d)\ge2/3$. On the other hand, the principal submatrix of $M$ on $\{2,4,5\}$ is at most $1-L$, where $L$ is the Laplacian of the triangle with weights $a,b,t$. So $L\preceq1$, and the vector $(1,1,-2)$, in the order $2,4,5$, gives $9(a+b)\le6$. This is a contradiction.
+
+\emph{The case $d=0$: a bound on the loads.} Now $a+b>1/2$. The minors of $M$ on $\{2,5\}$ and $\{4,5\}$ give $a,b<1/2$. A vertex without load has norm at most its degree, because $y_i$ is a sum of that many unit vectors. So $\norm{y_0},\norm{y_1},\norm{y_3}\le3$ and $\norm{y_5}\le2$, and therefore $\norm{y_4}\le2+1/b$ and $\norm{y_2}\le2+1/a$. Hence $g=M_{34}\ge b/(1+5b)$. The minor on $\{4,5\}$ yields
+\[
+(t+g)(1-a-b)\le1-a-2b+ab<\tfrac32a ,
+\]
+where the last step uses $b>\beta:=\frac12-a$. As $1-a-b>\beta$ and, by \eqref{eq:tlow}, $t\ge ab/(a+b)>2a\beta$, we obtain
+\[
+\Bigl(\frac{\beta}{1+5\beta}+2a\beta\Bigr)\beta<\tfrac32a .
+\]
+The left side minus the right side is decreasing in $a$ on $(0,\frac12)$, because the derivative of $2a\beta^2$ is at most $\frac12$. It is positive at $a=1/19$, so $a>1/19$. In the minor on $\{2,5\}$ both $M_{02}$ and $M_{12}$ appear, each at least $a/(1+5a)$. The same argument with an additional factor $2$ in the first term gives $b>1/11$. So $\norm{y_2}<21$ and $\norm{y_4}<13$. Since $M_{22},M_{44}\ge0$, we have $s_2<\norm{y_2}$ and $s_4<\norm{y_4}$, hence $s_2\le20$ and $s_4\le12$.
+
+\emph{The remaining cases.} For each of the $21\cdot13-1=272$ pairs $(s_2,s_4)\ne(0,0)$ in this range, interval arithmetic proves the existence of a planar critical configuration with $M\succeq0$. By Lemma~\ref{lem:M}(a) the graph is flat. This proves (iii) and Proposition~\ref{prop:odd}.\qed
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $3\le k\le8$ this is Proposition~\ref{prop:small}. For $k\ge9$ combine Corollary~\ref{cor:lower} with the constructions of Sections~\ref{sec:even} and~\ref{sec:odd}.
+\end{proof}
+
+\section{Computer-assisted steps}\label{sec:comp}
+
+The programs are available at \url{https://github.com/todorokitoyotaka/garois90}. This paper refers to commit \texttt{7c7edd69a5}, which includes the data file \texttt{pd\_centers.json}. The programs use only the Python standard library, and together the four listed here take less than a minute.
+
+\begin{table}[ht]
+\small
+\begin{tabular}{@{}p{0.47\textwidth}p{0.27\textwidth}l@{}}
+\toprule
+Statement & Method & Program\\
+\midrule
+Identities in Lemma~\ref{lem:K4}; boxes in Lemma~\ref{lem:32} & rational arithmetic & \texttt{verify\_pn.py}\\
+(ii): $31$ quotients; values $1/19$ and $1/11$ & exhaustion, rationals & \texttt{verify\_pd.py}\\
+(i) and the $272$ cases of (iii) & integer intervals & \texttt{verify\_pd.py}\\
+Proposition~\ref{prop:finite}: list of $54$ graphs & exhaustion & \texttt{verify\_exact.py}\\
+Proposition~\ref{prop:finite}: $57$ positive graphs & integer intervals & \texttt{verify\_exact.py}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Additional checks, not used in the proof}}\\
+Lemma~\ref{lem:count} & Lean 4 & \texttt{Counting.lean}\\
+Case $c=0$ of Proposition~\ref{prop:small}, squarefree $N$ & exhaustion & \texttt{verify\_k8.py}\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Computer-assisted steps.}
+\end{table}
+
+\emph{Interval arithmetic.} Interval end points are integer multiples of $2^{-120}$, and every operation is rounded outwards. An approximate critical configuration is refined by Newton's method in floating point; this step need not be trusted. Rotations are removed by fixing coordinates. The Krawczyk operator is then evaluated on a box of radius $2^{-34}$ (for Section~\ref{sec:odd}) or $2^{-30}$ (for Proposition~\ref{prop:finite}) around it. If the image lies in the interior of the box, the box contains a critical configuration. The equations omitted with the fixed coordinates hold by rotation invariance, because the relevant coordinates do not vanish on the box. Next, symmetric elimination on the whole box shows that $M+YY^\T$ is positive definite. As $MY=0$, this proves $M\succeq0$ and $\ker M=\col(Y)$. For Lemma~\ref{lem:M}(b), let $Q$ be the matrix with one row $(x_1^2,x_1x_2,x_1x_3,x_2^2,x_2x_3,x_3^2)$ for each edge vector $x$. The matrices $xx^\T$ span $\Sym(3)$ if and only if the $6\times6$ matrix $Q^\T Q$ is positive definite, and this is shown by the same elimination. The smallest pivots are $0.070$ for the $272$ cases, $0.135$ for $\mathcal H$ and $0.33$ for the $57$ graphs. When the test for positivity is applied to $11$ graphs known to be flat, it fails for all of them, as it should.
+
+\emph{Lean.} The file \texttt{Counting.lean} proves Lemma~\ref{lem:count} for labels given by $k$ digits and a residual part that no identification changes. The translation of exponents into this form by the Chinese remainder theorem is not formalised, and neither is the rest of the paper.
+
+\section{Related work}\label{sec:related}
+
+\emph{Semidefinite programs and graph parameters.} Lemma~\ref{lem:M} is a standard duality argument, and we claim no novelty for it. If all edges are regarded as odd, the matrices $M$ are of the kind used to define the signed Colin de Verdi\`ere parameter $\nu(G,\Sigma)$. Arav, Hall, Li and van der Holst~\cite{AHLH} characterise $\nu\le2$ by two forbidden minors, and Tanigawa~\cite{Tanigawa} gives another proof. The hypothesis of Lemma~\ref{lem:almost} says that $G$ with all edges odd is \emph{almost bipartite} in the sense of~\cite{AHLH}. These parameters do not depend on multiplicities or on the diagonal of $M$, whereas here the number of pendant edges is decisive. The problem $F_r$ can also be written as a rank-constrained semidefinite program on the line graph of $G$. Eisenberg-Nagy, Laurent and Varvitsiotis~\cite{ELV} study graphs for which such programs have low-rank solutions for \emph{all} weights; here the weights are fixed. The embedding problems of G\"oring, Helmberg and Wappler~\cite{GHW} and the recent work of Schwerdtfeger~\cite{Schwerdtfeger} concern optimisation problems of a similar shape with constraints on edge lengths. Bhardwaj and Narayanan~\cite{BN} show that pendant edges do not change optimal ranks in the Max-Cut relaxation. This does not conflict with our results, since there unit vectors are assigned to vertices and here to edges.
+
+\emph{Traces of set families.} If $N$ is squarefree and only two residues occur for each prime, the vertices of $G$ form a family of $v$ subsets of a $k$-element set. The inequality $s\ge0$ is then Bondy's theorem~\cite{Bondy}. If every prime has at least two pairs, $D\le2s$ says $v\ge\frac32k+1$, which follows from a theorem of Bollob\'as that $m(n,1)=\lceil3n/2\rceil$, as stated in Section~4 of the survey~\cite{Survey} (Theorem~7 in the PDF version, 4.2 in the HTML version); see also Frankl~\cite{Frankl}. The general bound follows from this case by first removing the primes with one pair. We have not found a reference for more than two residues.
+
+We have not found the problem defining $P(N)$, or its solution, in the literature. This statement rests on a search that was broad but not exhaustive.
+
+\section*{Acknowledgement}
+The proofs, programs and text were prepared with the assistance of Claude, an AI model by Anthropic. An internal review of an earlier draft by Codex, another AI system, found an incorrect formula in the proof of Corollary~\ref{cor:t} and led to several clarifications. The results have not been checked by a human referee.
+
+\begin{thebibliography}{99}
+\bibitem{AHLH} M.~Arav, F.~J.~Hall, Z.~Li and H.~van der Holst, \emph{A graph minors characterization of signed graphs whose signed Colin de Verdi\`ere parameter $\nu$ is two}, \href{https://arxiv.org/abs/1209.4628}{arXiv:1209.4628}.
+\bibitem{BN} A.~Bhardwaj and V.~Narayanan, \emph{Optimal solution ranks in the Max-Cut semidefinite relaxation}, \href{https://arxiv.org/abs/2610.34324}{arXiv:2610.34324}.
+\bibitem{Bondy} J.~A.~Bondy, \emph{Induced subsets}, J. Combin. Theory Ser.~B \textbf{12} (1972), 201--202.
+\bibitem{ELV} M.~Eisenberg-Nagy, M.~Laurent and A.~Varvitsiotis, \emph{Forbidden minor characterizations for low-rank optimal solutions to semidefinite programs over the elliptope}, \href{https://arxiv.org/abs/1205.2040}{arXiv:1205.2040}.
+\bibitem{Frankl} P.~Frankl, \emph{On the trace of finite sets}, J. Combin. Theory Ser.~A \textbf{34} (1983), 41--45.
+\bibitem{GHW} F.~G\"oring, C.~Helmberg and M.~Wappler, \emph{The rotational dimension of a graph}, J. Graph Theory \textbf{66} (2011), 283--302.
+\bibitem{Survey} M.~Li, J.~Ma and M.~Rong, \emph{Recent advances in arrow relations and traces of sets}, \href{https://arxiv.org/abs/2507.23375}{arXiv:2507.23375}.
+\bibitem{Schwerdtfeger} U.~Schwerdtfeger, \emph{The algebraic frustration dimension of a graph}, Electron. J. Combin. \textbf{33} (2026), no.~3,
+\href{https://doi.org/10.37236/12461}{doi:10.37236/12461}.
+\bibitem{Tanigawa} S.~Tanigawa, \emph{The signed positive semidefinite matrix completion problem for odd-$K_4$ minor free signed graphs}, \href{https://arxiv.org/abs/1603.08370}{arXiv:1603.08370}.
+\end{thebibliography}
+\end{document}

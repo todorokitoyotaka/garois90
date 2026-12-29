@@ -1,0 +1,440 @@
+\documentclass[11pt,a4paper]{ltjsarticle}
+\usepackage{amsmath,amsthm,amssymb,mathtools,booktabs,tikz}
+\usepackage[haranoaji]{luatexja-preset}
+\usepackage[margin=27mm]{geometry}
+\usepackage[unicode,colorlinks,allcolors=blue!50!black]{hyperref}
+\theoremstyle{definition}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{補題}
+\newtheorem{proposition}[theorem]{命題}
+\newtheorem{corollary}[theorem]{系}
+\renewcommand{\proofname}{証明}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}\newcommand{\Z}{\mathbb Z}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\DeclareMathOperator{\tr}{tr}\DeclareMathOperator{\col}{col}\DeclareMathOperator{\Sym}{Sym}
+\newcommand{\T}{\mathsf T}
+\setlength{\emergencystretch}{2em}
+\title{複素数の利点が全ての真部分群で消える、\\巡回群の表現の直交分解}
+\author{todorokitoyotaka}
+\date{2026年12月29日　草稿（査読前）}
+\renewcommand{\jsParagraphMark}{}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent
+巡回群 $C_N$ のユニタリ表現を、位数 $p$ の可換なユニタリ写像で移り合う $p$ 個の複素 $2$ 次元空間に直交分解し、各成分が不変からどれだけ離れるかを測る。実回転だけでなく複素回転も許すと、誤差の最小値が下がることがある。この利点が $C_N$ では正で、全ての真部分群に制限すると消えるような、最小の分割数 $P(N)$ を求める。$N$ の相異なる素因数の個数を $k\ge3$ とすると
+\[
+P(N)=\min\bigl(k+3,\ \floor{k/2}+7\bigr)
+\]
+である。指標が作る多重グラフに連結性を課すと最小値は $k+3$ なので、連結性を外して得をするのは、ちょうど $k\ge9$ のときである。この問題は、多重グラフを $\R^3$ に描いたときの辺の長さの和を頂点のノルムの二乗和で正規化し、その最大値を平面では達成できないのはいつか、という問題と同値になる。下界は、集合族の跡に関する Bondy と Bollob\'as の定理に近い数え上げの補題と、有限個のグラフの確認から得る。有限の確認は、厳密な整数演算か、外向きに丸める区間演算で行った。数え上げの補題は Lean でも検証した。
+\end{abstract}
+
+\bigskip\noindent\textbf{英語版との関係}　本稿は英語版 \texttt{paper.tex} の全訳で、定理と式の番号は一致する。
+
+\section{序}
+
+$H=C_N$ が複素線形空間 $V$ にユニタリに作用しているとする。$p\ge2$ とし、$S$ を $H$ と可換で、位数が $p$ を割るユニタリ写像とする。各固有空間 $V_t=\ker(S-e^{2\pi i t/p})$（$t\in\Z/p$）の次元は $2$ と仮定する。複素 $2$ 次元の部分空間 $U\subset V$ で
+\begin{equation}\label{eq:split}
+V=U\oplus SU\oplus\dots\oplus S^{p-1}U\qquad\text{（直交直和）}
+\end{equation}
+を満たし、できるだけ $H$ 不変に近いものを探す。$U$ への直交射影を $\Pi$ とし、誤差を
+\[
+E(U)=\frac1{2}\cdot\frac1{|H|}\sum_{h\in H}\norm{(1-\Pi)h\Pi}_F^2
+\]
+で測る。$S$ は $H$ と可換なので、全ての成分 $S^rU$ の誤差は等しい。
+
+各 $V_t$ に $H$ の固有ベクトルからなる正規直交基底を固定し、その指標を $\chi^i,\chi^j$ とする。$\chi$ は双対群の生成元、$i,j\in\Z/N$ である。\ref{sec:graph}節で見るように、\eqref{eq:split} を満たす $U$ はユニタリ同型 $B_t\colon\C^2\to V_t$ の組で表される。$\C^2$ の適当な正規直交基底と上の基底に関して全ての $B_t$ が実行列になるとき、$U$ は\textbf{実}であるという。実の $U$ での $E$ の最小値から、全ての $U$ での最小値を引いた値を $\gamma\ge0$ とし、\textbf{複素数の利点}と呼ぶ。
+
+位数 $d\mid N$ の部分群に制限すると、指数は $d$ を法として読まれる。$V$ と $S$ は変わらず、$U$ は選び直せる。次の条件を課す。
+\begin{equation}\label{eq:cond}
+H\text{ の作用は忠実},\qquad \gamma(C_N)>0,\qquad N\text{ の全ての真の約数 }d\text{ で }\gamma(C_d)=0 .
+\end{equation}
+これを満たす指数の選び方がある最小の $p$ を $P(N)$ とする。
+
+\begin{theorem}\label{thm:main}
+$N$ の相異なる素因数の個数を $k\ge3$ とすると
+\[
+P(N)=\begin{cases}k+3,&3\le k\le 8,\\ \floor{k/2}+7,&k\ge 9.\end{cases}
+\]
+\end{theorem}
+
+指数を頂点とし、各 $t$ に辺 $\{i,j\}$ を一本ずつ置くと、多重グラフができる。これに連結性を課すと、最小の分割数は全ての $k\ge3$ で $k+3$ になる（命題\ref{prop:conn}）。定理\ref{thm:main}の二つの式は $k=7,8$ で一致し、$k=8$ ではどちらも $11$ である。非連結なグラフが有利になる最初の場合は $k=9$ で、例えば $N=223{,}092{,}870$ では、連結なら $12$ 分割が必要だが、連結性を外せば $11$ 分割で足りる。孤立した辺は頂点を二つ増やし、二つの素数を受け持てるからである。
+
+\paragraph{構成}
+\ref{sec:graph}節で、多重グラフに付随する点配置の最大化問題に直す。\ref{sec:tools}節で $\gamma>0$ と $\gamma=0$ の判定法を与える。\ref{sec:lower}節で $k\ge9$ の下界を示し、\ref{sec:small}節で $k\le8$ を扱う。\ref{sec:even}節と\ref{sec:odd}節は、偶数と奇数の $k$ での構成である。計算機に頼る箇所は\ref{sec:comp}節に、関連研究は\ref{sec:related}節にまとめる。
+
+\section{直交分解から多重グラフへ}\label{sec:graph}
+
+$U$ への等長写像 $A\colon\C^2\to V$ を取り、$V_t$ 成分を $A_t$ とする。$S^rU$ が互いに直交する条件は、全ての $r$ で $\sum_t e^{2\pi i rt/p}A_t^*A_t=\delta_{r0}1$ となることである。フーリエ反転により、これは $B_t$ をユニタリとして $A_t=B_t/\sqrt p$ と書けることと同値で、このような組は全て現れる。$V_t$ の $\chi^x$ 固有空間への射影を $\Pi_{t,x}$ とし、$P_{t,x}=B_t^*\Pi_{t,x}B_t$ と置く。$A^*hA=\frac1p\sum_x\chi^x(h)\sum_tP_{t,x}$ なので、指標の直交性から
+\[
+E(U)=1-\frac1{2p^2}\sum_x\tr\Bigl(\bigl(\textstyle\sum_tP_{t,x}\bigr)^2\Bigr).
+\]
+$V_t$ の指数が $i\ne j$ なら $P_{t,i}=\frac12(1+X_t)$、$P_{t,j}=\frac12(1-X_t)$ と書ける。$X_t$ はトレース $0$ のエルミート行列で $X_t^2=1$ を満たす。このような $X_t$ は $\R^3$ の単位ベクトルに対応し、そのうち実対称なものは、ある固定した平面の単位ベクトルに対応する。
+
+現れる指数を頂点とし、各 $t$ に辺 $e_t=ij$ を一本置いた多重グラフを $G$ とする。辺は $p$ 本で、$i=j$ ならループになる。辺に任意に向きを付ける。単位ベクトル $x_e\in\R^r$ に対し、$i$ から出る辺の $x_e$ の和から、$i$ に入る辺の $x_e$ の和を引いたものを $z_i$ とする。ループの寄与は $0$ である。$i$ の次数を $r_i$ とすると $\sum_tP_{t,i}$ は $\frac12(r_i+z_i)$ に対応するので
+\begin{equation}\label{eq:F}
+E=1-\frac1{4p^2}\Bigl(\sum_ir_i^2+\sum_i\norm{z_i}^2\Bigr),\qquad
+\gamma(G)=\frac{F_3(G)-F_2(G)}{4p^2},\quad F_r(G)=\max_{x_e\in S^{r-1}}\sum_i\norm{z_i}^2 .
+\end{equation}
+$\norm z^2=\max_y(2\ip zy-\norm y^2)$ を使い、最大化の順序を入れ替えると
+\begin{equation}\label{eq:dual}
+F_r(G)=\max_{y\colon V(G)\to\R^r}\Bigl(2\sum_{ij\in E(G)}\norm{y_i-y_j}-\sum_i\norm{y_i}^2\Bigr).
+\end{equation}
+$y$ の拡大率についても最適化すれば、$\sum_i\norm{y_i}^2=1$ の下での $L(y)=\sum_{ij\in E(G)}\norm{y_i-y_j}$ により $F_r(G)=\max L(y)^2$ とも書ける。つまり問題は、正規化した配置での $L$ の $\R^3$ での最大値を、平面で達成できるかどうかである。\eqref{eq:dual} から出る次の三つを繰り返し使う。
+\begin{itemize}
+\item $F_r$ は連結成分について加法的で、ループを除いても $F_3-F_2$ は変わらない。特に $\gamma(G)>0$ は、ある成分で $F_3>F_2$ となることと同値である。$F_2=F_3$ となるグラフを\textbf{平坦}、そうでないものを\textbf{正}と呼ぶ。
+\item 頂点 $l$ の隣が $i$ だけで、$b$ 本の平行な辺で結ばれているとする。$y_l$ について最大化すると $2b\norm{y_i}+b^2$ になる。このような\textbf{末端}の辺は、$i$ への荷重として働く。
+\item $C_d$ への制限は、$d$ を法として合同な指数を同一視した商グラフに $G$ を置き換えることに当たる。
+\end{itemize}
+そこで、辺の重複度 $w_{ij}$ と実数の荷重 $s_i\ge0$ を持つ、ループのない多重グラフについて
+\begin{equation}\label{eq:f}
+f(y)=2\sum_{i<j}w_{ij}\norm{y_i-y_j}+2\sum_is_i\norm{y_i}-\sum_i\norm{y_i}^2 ,
+\end{equation}
+を考え、荷重付きのグラフにも同じく平坦、正という言葉を使う。
+
+\section{平坦と正の判定}\label{sec:tools}
+
+\subsection{行列 $M$}
+\eqref{eq:f} の最大点 $y$ では、$w_{ij}>0$ なら $y_i\ne y_j$、$s_i>0$ なら $y_i\ne0$ である。そうでなければ $y_i$ を $y_i\pm\varepsilon u$ に替えた二つの値を平均すると、零だったノルムから $\varepsilon$ の一次の増加が出る。他のノルムは凸性により平均で減らず、二次の項の損は $\varepsilon^2$ だけなので、最大性に反する。
+\[
+M_{ij}=\frac{w_{ij}}{\norm{y_i-y_j}}\ (i\ne j),\qquad M_{ii}=1-\frac{s_i}{\norm{y_i}}-\sum_{j\ne i}M_{ij}
+\]
+と置く。重みが $0$ の項は $0$ と読む。$y_i$ を行とする行列を $Y$ とすると、$y$ が停留点であることは $MY=0$ と同値である。
+
+\begin{lemma}\label{lem:M}
+\begin{enumerate}
+\item[(a)] $y$ が停留点で $M\succeq0$ なら、$y$ は全ての次元を通じて $f$ を最大にする。
+\item[(b)] さらに $Y$ が $3$ 列で、$\ker M=\col(Y)$ の次元が $3$、かつ $w_{ij}>0$ である $x=y_i-y_j$ についての $xx^\T$ が $\Sym(3)$ を張るなら、グラフは正である。
+\item[(c)] グラフが正なら、$M\succeq0$ かつ $\dim\ker M\ge3$ となる最大点がある。従って頂点数を $v$ とすると、$M_{ij}=\ip{u_i}{u_j}$ となる $u_i\in\R^{v-3}$ がある。特に $\ip{u_i}{u_j}$ は、$i,j$ が隣接すれば正、相異なり隣接しなければ $0$ である。
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $f(y')$ の各ノルムに $2\norm z\le\norm z^2/c+c$ を使う。$c$ は対応するベクトルの $y$ での長さである。$f(y')\le f(y)-\tr(Y'^\T MY')$ を得る。
+
+(b) 平面の $y'$ も最大点なら、(a) の等号から $MY'=0$、つまり $3\times2$ 行列 $A$ で $Y'=YA$ と書け、全ての辺の長さが一致する。すると全ての辺ベクトル $x$ で $x^\T(AA^\T-1)x=0$ なので $AA^\T=1$ となるが、これは不可能である。
+
+(c) 次元を制限しない配置での最大点を取る（$v$ 次元で十分）。階数が $2$ 以下ならグラフは平坦なので、$\dim\ker M\ge3$ である。$y$ を新しい直交方向に $\varepsilon z$ だけ動かすと、$f$ の変化は $-\varepsilon^2z^\T Mz+O(\varepsilon^4)$ となる。よって $M\succeq0$。
+\end{proof}
+
+\subsection{四頂点の場合}
+\begin{lemma}\label{lem:A1}
+四頂点の連結な荷重付きグラフが正とする。このとき全ての二頂点が隣接し、次を満たす $\alpha_i\in(0,1]$ がある。$s_i=0$ なら $\alpha_i=1$ であり、相異なる全ての $i,j,l$ で
+\begin{equation}\label{eq:A1}
+w_{ij}\alpha_l<w_{il}\alpha_j+w_{jl}\alpha_i .
+\end{equation}
+特に、荷重のない $l$ とある $i,j$ で $w_{ij}\ge w_{il}+w_{jl}$ ならグラフは平坦である。
+\end{lemma}
+\begin{proof}
+補題\ref{lem:M}(c) より $M=uu^\T$、$u\in\R^4$ と書ける。$u_i=0$ なら $M$ の第 $i$ 行が消えて $i$ は孤立するので、全ての $u_i$ は $0$ でなく、全ての組が隣接する。$M_{01}M_{12}M_{20}>0$ などから $u>0$ としてよい。行和を $\alpha_i=1-s_i/\norm{y_i}$ とする。$\sigma=\sum u_j$ として $\alpha_i=u_i\sigma$ だから、$\alpha_i>0$ かつ $\norm{y_i-y_j}=w_{ij}\sigma^2/(\alpha_i\alpha_j)$ である。$y_i$ の間の線形関係は $\sum u_iy_i=0$ の定数倍だけで、その係数の和は $0$ でない。従って四点はアフィン独立で、三角不等式は厳密に成り立つ。これが \eqref{eq:A1} である。最後の主張では $\alpha_l=1$ なので、\eqref{eq:A1} から $w_{ij}<w_{il}\alpha_j+w_{jl}\alpha_i\le w_{il}+w_{jl}$ となり矛盾する。
+\end{proof}
+
+\begin{lemma}\label{lem:K4}
+六辺が一本ずつで荷重が $s_i$ の $K_4$ が正であることは、次を満たす $\alpha\in(0,1]^4$ が存在することと同値である。ただし $\Sigma=\sum_i\alpha_i$ とする。
+\[
+s_i=(1-\alpha_i)n_i,\qquad n_i^2=\frac{\Sigma}{\alpha_i^2}\sum_{j\ne i}\frac1{\alpha_j}-\sum_{j<l}\frac1{\alpha_j\alpha_l},\qquad
+\Bigl(\sum_i\alpha_i^2\Bigr)^2>3\sum_i\alpha_i^4 .
+\]
+\end{lemma}
+\begin{proof}
+グラフが正なら、前の証明の $\alpha$ を取る。$\sigma^2=\Sigma$ である。原点は重み $\alpha_i/\Sigma$ による $y_i$ の重心なので、重心までの距離の公式から $\norm{y_i}=n_i$ となる。距離 $\Sigma/(\alpha_i\alpha_j)$ の四点の Cayley--Menger 行列式は、正の因子を除いて $(\sum\alpha_i^2)^2-3\sum\alpha_i^4$ に等しい。よってこれは正である。
+
+逆に、正の象限で不等式を満たす $(\alpha_i^2)$ の集合は凸で、$(1,1,1,1)$ を含む。距離 $\Sigma/(\alpha_i\alpha_j)$ から定まる辺ベクトルの Gram 行列は、この点で正定値であり、その行列式はこの連結な集合の上で $0$ にならない。従って集合全体で正定値で、距離 $\Sigma/(\alpha_i\alpha_j)$ の四面体が存在する。重み付き重心を原点に置くと、$\norm{y_i}=n_i$ で、配置は停留点になり、$u_i=\alpha_i/\sqrt\Sigma$ として $M=uu^\T\succeq0$ となる。四面体は六辺で決まるので $xx^\T$ は $\Sym(3)$ を張り、補題\ref{lem:M}(b) が使える。
+\end{proof}
+
+\begin{corollary}\label{cor:t}
+$K_4$ の一頂点だけに任意の実数の荷重 $t\ge0$ を付けたグラフは正である。
+\end{corollary}
+\begin{proof}
+$0<a\le1$ として $\alpha=(a,1,1,1)$ と置く。不等式は $(a^2+3)^2>3(a^4+3)$、つまり $a^2<3$ となる。補題\ref{lem:K4}より $n_0^2=3(a+3)/a^2-(3/a+3)=3(3-a^2)/a^2$ なので、最初の頂点の荷重は $(1-a)\sqrt{3(3-a^2)}/a$ である。これは $a$ について連続で、$a=1$ で $0$、$a\to0$ で無限大になる。他の荷重は $0$ である。
+\end{proof}
+
+\subsection{平坦なグラフ}
+\eqref{eq:f} で、任意の $y\colon V\to\R^3$ に対し、全ての $i$ で $\norm{y'_i}=\norm{y_i}$、全ての辺で $\norm{y'_i-y'_j}\ge\norm{y_i-y_j}$ となる $y'\colon V\to\R^2$ があるとする。このときグラフは\textbf{折り畳める}という。折り畳めるグラフは、重複度と荷重によらず平坦である。ノルムを保つので、隣接するベクトルの角度だけが問題になり、それを減らさなければよい（零ベクトルには任意の方向を与える）。
+
+\begin{lemma}\label{lem:almost}
+ある頂点 $h$ を除いた $G-h$ が二部グラフなら、$G$ は折り畳める。
+\end{lemma}
+\begin{proof}
+$G-h$ の二部分割の両側で $\sigma_i=\pm1$ とし、$\sigma_h=1$ とする。$y_h$ と $\sigma_iy_i$ の角度を $\theta_i\in[0,\pi]$ とし、$y'_i=\sigma_i\norm{y_i}(\cos\theta_i,\sin\theta_i)$ と置く。$h$ を通る辺の角度は変わらない。それ以外の辺 $ij$ では $\sigma_i=-\sigma_j$ なので、辺の角度は、$\pi$ から $\sigma_iy_i$ と $\sigma_jy_j$ の角度を引いたものである。後者は $|\theta_i-\theta_j|$ に変わり、球面の三角不等式から元より大きくならない。
+\end{proof}
+
+補題\ref{lem:almost}より、隣が一つ以下の頂点を繰り返し除いて残る頂点が三つ以下なら、グラフは折り畳める。
+
+\begin{lemma}\label{lem:series}
+$G$ の多重辺を一本にまとめた単純グラフが $K_4$ の細分を含まず、閉路階数が $3$ 以下なら、$G$ は折り畳める。
+\end{lemma}
+\begin{proof}
+重複度は関係しない。隣が一つの頂点は、最後に隣と反対向きに置けばよい。二つのグラフが一頂点を共有するなら、別々に折り畳み、共有点が一致するように一方を回転すればよい。従って $G$ は $2$ 連結としてよい。
+
+次の観察を使う。$a=q_0,q_1,\dots,q_L=b$ を道とし、$(-1)^{j-1}q_{j-1}$ と $(-1)^jq_j$ の角度を $\psi_j$ とする。これは $\pi$ から $j$ 番目の辺の角度を引いたものである。$a$ と $(-1)^Lb$ を平面に、角度が $\sum\psi_j$ 以下になるように置けば、途中の頂点は、符号を付けた一歩ごとの角度を $\psi_j$ 以下にして置ける。つまり、どの辺の角度も減らさずに済む。$\R^3$ では $a$ と $(-1)^Lb$ の角度は $\sum\psi_j$ 以下である。よって道は、両端の角度を保てば必ず折り畳め、$a$ と $(-1)^Lb$ の角度を小さくしても折り畳める。
+
+閉路と、二頂点 $a,b$ を結ぶ任意個の道は、角度を一つ保てば折り畳める。他に何があるかを見るため、閉路でない $2$ 連結グラフで次数 $2$ の頂点を抑制する。ループがなく最小次数が $3$ 以上で、閉路階数 $b\le3$ が同じ多重グラフになる。$\sum(\deg-2)=2b-2\le4$ なので、頂点は四つ以下である。二頂点なら平行な道で結ばれる。三頂点なら次数は $4,3,3$ で、重複度は $2,2,1$ となる。四頂点なら次数は全て $3$ である。単純なら除外した $K_4$ になる。そうでなければ、二重辺が一つあると、$2$ 連結性から残りの二頂点の間にも二重辺があり、二つの組は交わらない二本の辺で結ばれる。従って残るのは、$a,b$ を結ぶ二本の道、$c,d$ を結ぶ二本の道、$b,c$ を結ぶ道、$d,a$ を結ぶ道からなるグラフで、最後の二つの一方は長さ $0$ でもよい。$b$ から $c$ への道の長さが奇数なら $c$ を $-c$ に、$a$ から $d$ への道の長さが奇数なら $d$ を $-d$ に替える。その後の $b,c$ の角度を $\psi$、$a,d$ の角度を $\psi'$ とする。観察により、この二つの角度が増えなければ両方の道を折り畳める。$a,b$ の角度 $\alpha$ と $c,d$ の角度 $\beta$ は保つ。$|\alpha-\beta|\le\psi+\psi'$ なので、平面で $b,a,c,d$ を角度 $0,\alpha,t,t+\beta$ に、$|t|\le\psi$ かつ $|t+\beta-\alpha|\le\psi'$ となるように置ける。
+\end{proof}
+
+\begin{lemma}\label{lem:excess}
+ループのない連結な多重グラフが正で、頂点数が $v$、辺数が $e$ なら、$e\ge v+2$ かつ $v\ge4$ である。従って $2e-v-8\ge v-4\ge0$。
+\end{lemma}
+\begin{proof}
+$e\le v+1$ なら閉路階数は $2$ 以下で、$K_4$ の細分を含まないから、補題\ref{lem:series}が使える。$v\le3$ なら補題\ref{lem:almost}が使える。
+\end{proof}
+
+\subsection{一頂点での貼り付け}
+\begin{lemma}\label{lem:attach}
+$C$ を連結グラフとし、その単純化が $K_4$ の細分を含まず、閉路階数が $3$ 以下とする。$C$ の一頂点と $K_4$ の一頂点を同一視したグラフは正である。
+\end{lemma}
+\begin{proof}
+共有点の位置を $y_0$ とする。\eqref{eq:f} のうち $C$ から来る項を、$C$ の他の頂点の位置について最大化した値を $\varphi(y_0)$ とする。ここで $-\norm{y_0}^2$ の項は $K_4$ の側で数え、$C$ の側では数えない。補題\ref{lem:series}より、この値は二次元でも三次元でも同じである。$\varphi$ は $y_0$ の凸関数の最大値だから凸で、回転でも変わらない。よって $\varphi=\varphi(\norm{y_0})$ は凸で単調非減少であり、ある関数 $\psi$ により $\varphi(\rho)=\max_{t\ge0}(2t\rho-\psi(t))$ と書ける。グラフ全体の平面での最大点 $y$ を取り、$\rho=\norm{y_0}$ で最大値を与える $t$ を選ぶ。平面での最大値は、荷重 $t$ の $K_4$ の $y$ での値から $\psi(t)$ を引いたものに等しい。系\ref{cor:t}より、荷重 $t$ の問題は $\R^3$ で真に大きい値を取る。$\varphi$ を $2t\rho-\psi(t)$ に替えても目的関数は増えないので、結論を得る。
+\end{proof}
+
+\begin{lemma}\label{lem:tail}
+$C$ が $G_0$ に頂点 $i$ で貼り付き、$C$ の中で $i$ の隣は $z$ だけで、辺 $iz$ は一本とする。$C-i$ が折り畳めるなら、得られるグラフが正であることは、$G_0$ の $i$ に末端の辺を一本付けたグラフが正であることと同値である。
+\end{lemma}
+\begin{proof}
+$C-i$ から来る項を $z$ 以外の頂点について最大化した値は $\norm z$ だけで決まる。これを $g(\norm z)$ とする。$\max_z(2\norm{y_i-z}+g(\norm z))=2\norm{y_i}+\max_\rho(2\rho+g(\rho))$ で、$z$ を $y_i$ と反対向きに置けば達成する。最後の項は定数である。
+\end{proof}
+
+\section{下界}\label{sec:lower}
+
+$G$ が \eqref{eq:cond} を満たし、頂点数が $v$、辺数が $p$ とする。正の成分 $G_0$ を取り、その頂点数を $v_0$、辺数を $e_0$ とする。
+\[
+c=2e_0-v_0-8,\qquad x_C=2e_C-v_C\ \text{（他の成分 }C\text{ ごと）},\qquad s=v-k-1
+\]
+と置く。ループを除いて補題\ref{lem:excess}を使うと $c\ge v_0-4\ge0$ である。また $x_C\ge e_C-1\ge0$ で、$x_C=0$ となるのは $C$ が一本の辺のときに限る。足し合わせると
+\begin{equation}\label{eq:budget}
+c+s+\sum_Cx_C=2p-k-9 .
+\end{equation}
+
+\subsection{合併を起こす素数を数える}
+素数 $q\mid N$ に対し、$N/q$ を法として合同な、$G$ の相異なる二頂点を\textbf{$q$ の対}と呼ぶ。この二頂点は、他の素数の冪を法とする剰余が全て等しい。$q$ の対がなければ、位数 $N/q$ の部分群に制限しても $G$ は変わらない。従って、どの素因数 $q$ にも $q$ の対がある。
+
+\begin{lemma}\label{lem:count}
+$s\ge0$ である。対を二つ以上持つ素数の個数を $D$ とすると $D\le2s$ となる。
+\end{lemma}
+\begin{proof}
+$q$ の対を $V(G)$ 上の辺と見て、色 $q$ を塗る。閉路を一周すると各剰余は元に戻るので
+\begin{equation}\label{eq:cycle}
+\text{閉路に現れる色は、その閉路に二回以上現れる。}
+\end{equation}
+色ごとに対を一つ選べば森になるから、$v\ge k+1$ である。
+
+$D\le2s$ を帰納法で示す。$N/q$ の素因数の個数は $N$ と同じことがあるので、少し一般化した設定で行う。$N$ をちょうど割り切る素数冪 $q^e$ ごとに、$q^e$ を法とする剰余を $r_q+q^{e-1}d_q$（$0\le r_q<q^{e-1}$、$0\le d_q<q$）と書く。中国剰余定理により、ラベルは\textbf{桁} $(d_q)_q$ と\textbf{残余} $(r_q)_q$ で決まり、$q$ の対は桁 $d_q$ だけが違う二つのラベルである。$k$ 個の桁と残余を持つ $v$ 個のラベルの有限集合で、どの桁にも対があるものを任意に取る。この形の集合について、桁の個数 $k$ の帰納法で $D\le2s$ を示す。\eqref{eq:cycle} と $s\ge0$ は、同じ議論でこの集合にも成り立つ。
+
+$D=0$ なら明らかである。そうでなければ、対を二つ以上持つ色 $q$ を取る。桁 $d_q$ を捨て、残余は残し、等しくなったラベルを同一視する。二つ以上の元を持つ類の個数を $m\ge1$、減ったラベルの個数を $r\ge m$ とする。残る $k-1$ 色は対を持ち続ける。新しい $s$ は $s'=(v-r)-(k-1)-1=s+1-r$ である。対が二つ以上あったのに一つに減る色 $q'\ne q$ を考える。$q'$ の対の両端では桁 $d_q$ が等しい。よって、像が一致する相異なる二つの $q'$ の対では桁 $d_q$ が異なり、像の両端はどちらも二つ以上の元を持つ類になる。このような色は、$m$ 個の類の上に、各色の対が一つだけのグラフを作る。\eqref{eq:cycle} からこれは森で、色は $m-1$ 個以下である。従って $D\le D'+m\le2s'+m=2(s+1-r)+m$。$m\ge2$ ならこれは $2s+2-m\le2s$ 以下である。$m=1$ なら、ただ一つの類が $q$ の対を二つ以上含むので $r\ge2$ となり、$D\le2s-1$ を得る。
+\end{proof}
+
+Lean で検証したのは、この一般化した形である（\ref{sec:comp}節）。各桁の値が二つの場合、$s\ge0$ は Bondy の定理で、$D$ の評価は Bollob\'as の定理から従う（\ref{sec:related}節）。
+
+\subsection{対が一つの素数}
+\begin{proposition}\label{prop:finite}
+$G_0$ をループのない連結な正の多重グラフ、$C$ をループのない連結な多重グラフとする。$c=2e_0-v_0-8$ と $x=2e_C-v_C$ が $c+x\le3$ を満たすなら、$C$ の任意の頂点と $G_0$ の任意の頂点を同一視したグラフは正である。
+\end{proposition}
+\begin{proof}
+$C$ が一頂点なら、同一視しても $G_0$ は変わらない。そうでなければ $e_C\ge1$ なので $x\ge e_C-1\ge0$、従って $c\le3$ である。
+
+まず $G_0$ が $K_4$ の細分を含むことを示す。$b=e_0-v_0+1$ と置くと $c=e_0+b-9\le3$ である。単純化の閉路階数が $3$ 以下なら補題\ref{lem:series}による。$4$ なら $e_0\le8$ で、単純化の辺は $v_0+3$ 本だから、$v_0=5$、$e_0=8$ となるしかない。五頂点で辺が $2\cdot5-3=7$ 本より多い単純グラフは $K_4$ の細分を含む。$5$ 以上なら $e_0\le7$、$v_0\le3$ となり、起こらない。
+
+$K_4$ の細分を含み $c\le3$ である連結な多重グラフは、$K_4$ から、辺の細分と末端の辺の追加（どちらも $c$ が $1$ 増える）、既存の頂点を結ぶ辺の追加（$c$ が $2$ 増える）で得られる。同型を除いて $54$ 個ある。補題\ref{lem:almost}より $32$ 個、補題\ref{lem:A1}の最後の主張より $3$ 個が平坦である。残る $19$ 個が、$G_0$ の候補を全て含む。
+
+辺を一本以上持ち $x\le3$ である、ループのない連結グラフ $C$ は、辺が四本以下の木、二重辺、末端の辺が付いた二重辺、三角形である。三角形では $x=3$、$c=0$ なので $G_0=K_4$ となり、補題\ref{lem:attach}が使える。他の場合に得られるグラフは、同型を除いて $57$ 個ある。それぞれについて、補題\ref{lem:M}(b) の仮定を満たす停留点の存在を区間演算で証明した（\ref{sec:comp}節）。
+\end{proof}
+
+\begin{proposition}\label{prop:ineq}
+$2p-k-9\le3$ なら $k\le c+3+D\le c+3+2s$ である。
+\end{proposition}
+\begin{proof}
+他にも正の成分があれば、\eqref{eq:budget} に $8$ 以上の $x_C$ が現れる。よって正の成分は $G_0$ だけである。$q$ の対が $\{x,y\}$ だけとする。位数 $N/q$ の部分群への制限は、$x$ と $y$ を同一視し、他は何も変えない。どちらも $G_0$ になければ、$G_0$ は成分として残り $\gamma>0$ となる。一方だけが $G_0$ にあれば、ある成分 $C$ が $G_0$ に一頂点で貼り付く。\eqref{eq:budget} と命題\ref{prop:finite}から、やはり $\gamma>0$ である（ループを除くと $c$ と $x_C$ は減るだけで、$C$ は一頂点になってもよい）。どちらも \eqref{eq:cond} に反するので、$x,y$ は共に $G_0$ にある。\eqref{eq:cycle} より、これらの素数の対は $V(G_0)$ 上の森を作るから、$v_0-1\le c+3$ 個以下である。他の素数は $D$ に数えられている。
+\end{proof}
+
+\begin{corollary}\label{cor:lower}
+$k\ge9$ なら $P(N)\ge\floor{k/2}+7$ である。
+\end{corollary}
+\begin{proof}
+$p\le\floor{k/2}+6$ とする。$2p-k-9$ は、偶数の $k$ で $3$ 以下、奇数の $k$ で $2$ 以下である。命題\ref{prop:ineq}と \eqref{eq:budget} から $k\le3+2(c+s)\le3+2(2p-k-9)$ となる。右辺は偶数の $k$ で $9$ 以下、奇数の $k$ で $7$ 以下なので、$k\ge9$ に反する。
+\end{proof}
+
+\section{連結な多重グラフと小さい $k$}\label{sec:small}
+
+$N$ の素因数を $q_1,\dots,q_k$ とし、$a_i=N/q_i$ と置く。$N$ の約数 $d$ を法として $a_i$ が消えるのは、$q_i\mid N/d$ のとき、かつそのときに限る。消えない $a_i$ は、互いに異なる素数を位数に持つ。従って、位数と互いに素な係数を付けたそれらの和は $0$ にならない。真の約数 $d$ では、少なくとも一つの $a_i$ が消える。以下の構成ではラベルを $\Z/N$ の元として書き、最後に全てに $1$ を加える。すると指数 $1$ が現れるので作用は忠実で、ラベルの間の合同関係は変わらない。
+
+\begin{proposition}\label{prop:conn}
+$k\ge3$ とする。連結な多重グラフが \eqref{eq:cond} を満たす最小の $p$ は $k+3$ である。特に $P(N)\le k+3$。
+\end{proposition}
+\begin{proof}
+補題\ref{lem:count}より $v\ge k+1$ である。ループを除いて補題\ref{lem:excess}を使うと $p\ge v+2\ge k+3$ となる。
+
+逆に、$0,a_1,a_2,a_3$ の間の六辺と、$4\le i\le k$ に対する $0$ と $a_1+a_i$ を結ぶ辺を取る。辺は $k+3$ 本で、系\ref{cor:t}より正である。真部分群に制限する。$a_1,a_2,a_3$ のどれかが消えれば、末端を除いて残る頂点は三つ以下なので、補題\ref{lem:almost}より平坦である。そうでなければ、ある $i\ge4$ で $a_i$ が消え、対応する辺は $0$ と $a_1$ を結ぶ追加の辺になる。荷重は $0$ だけにある。よって $l=a_2$、$\{i,j\}=\{0,a_1\}$ として補題\ref{lem:A1}を使えば、平坦と分かる。
+\end{proof}
+
+\begin{proposition}\label{prop:small}
+$3\le k\le8$ なら $P(N)=k+3$ である。
+\end{proposition}
+\begin{proof}
+$p\le k+2$ とすると $2p-k-9\le k-5\le3$ である。$k\le4$ ではこれが負になり、\eqref{eq:budget} に反する。$k=5,6$ では命題\ref{prop:ineq}から $k\le3+2(k-5)$ となるが、成り立たない。$k\in\{7,8\}$ で $p\le k+1$ なら、$2p-k-9\le k-7$ から $k\le3+2(k-7)$ となり、やはり成り立たない。そこで $k\in\{7,8\}$、$p=k+2$ とする。$c+s+\sum x_C=k-5$ かつ $k\le c+3+2s$ の解は
+\[
+(k;c,s)=(7;0,2),\quad(8;0,3),\quad(8;1,2),\qquad\text{いずれも }\sum x_C=0
+\]
+である。従って $G_0$ 以外の成分は全て一本の辺である。対が一つの素数の個数を $S=k-D$ とする。命題\ref{prop:ineq}の証明より、その対は $G_0$ の中にあって森を作る。$G_0$ の外の頂点を\textbf{外の頂点}と呼び、$G_0$ の頂点と外の頂点からなる $q$ の対を $q$ の\textbf{接続}と呼ぶ。
+
+\textbf{観察}　$G_0$ の全ての頂点で、$q$ の冪を法とする剰余が等しいとする。このとき、$q$ の接続を持つ外の頂点 $x$ は、他の素数 $q'$ の接続を持たない。持てば、$x$ と $q'$ の対をなす $G_0$ の頂点の $q$ での剰余が $x$ と等しくなるが、それは $G_0$ での値と異なるからである。このような $q$ で $G_0$ は\textbf{一定}であるという。
+
+\textbf{$c=0$ の場合}　$G_0=K_4$ である。$G_0$ の二頂点を同一視しない素数 $q$ は、$G_0$ の異なる二頂点への接続を持つ。そうでなければ、制限したグラフは、平坦な成分を除いて、$K_4$ の一頂点にあるグラフを貼り付けたものになる。貼り付くグラフは、四本以下の辺の頂点を同一視したものなので、補題\ref{lem:attach}の条件を満たし、$\gamma>0$ となる。よって、$G_0$ が一定である素数は、それぞれ専用の外の頂点を二つ以上必要とする。
+
+$k=7$ では $D\le4$、$S\le3$ なので $S=3$、$D=4$ である。対が一つの三つの素数が $G_0$ をつなぎ、$G_0$ は残る四つの素数で一定である。外の頂点は $8$ 個必要だが、外の辺は三本なので $6$ 個しかない。
+
+$k=8$ では外の辺が四本、外の頂点が $8$ 個ある。$D\le6$、$S\le3$ から $S=3$ か $S=2$ である。$S=3$ なら $G_0$ は五つの素数で一定で、外の頂点が $10$ 個必要になる。$S=2$ とする。対が一つの二つの素数で $V(G_0)$ は二つの部分に分かれ、各部分は残る六つの素数で一定である。六つのうち、二つの部分で剰余が異なるものの集合を $Z$ とする。
+\begin{itemize}
+\item $|Z|\le1$ なら、五つ以上の素数で一定なので、外の頂点が $10$ 個必要になる。
+\item $|Z|\ge2$ なら、六つの素数のどれも $G_0$ の二頂点を同一視しない。同じ部分の中では剰余が等しく、異なる部分の間では二つ以上の剰余が異なるからである。外の頂点が、六つのうち相異なる二つの素数 $q,q'$ の接続を持つのは $Z=\{q,q'\}$ のときに限る。$|Z|\ge3$ なら外の頂点が $12$ 個必要になる。$|Z|=2$ なら、一定な四つの素数だけで外の $8$ 頂点を使い切り、観察より、そのどれも $Z$ の素数の接続を持たない。
+\end{itemize}
+
+\textbf{$c=1$ の場合}　$k=8$ で、$S\le v_0-1\le4$、$D\le4$ なので $S=D=4$、$v_0=5$ である。対が一つの四つの素数が $G_0$ をつなぎ、$G_0$ は残る四つの素数で一定である。外の辺は三本、外の頂点は $6$ 個なので、観察より、四つのうちある素数 $q$ の接続は一つ以下である。接続がなければ $G_0$ が成分として残る。一つなら、制限により、ある辺 $z'z$ の端点 $z'$ が $G_0$ の頂点 $i$ と同一視される。$z$ は他の外の頂点と同一視されることはあるが、$G_0$ の頂点とは同一視されない。$z$ から先に付く部分は二本以下の辺からなるので折り畳める。補題\ref{lem:tail}より、このグラフが正であることは、$G_0$ の $i$ に末端の辺を一本付けたグラフが正であることと同値で、それは命題\ref{prop:finite}から成り立つ。どちらの場合も $\gamma>0$ となり、矛盾する。
+\end{proof}
+
+\section{偶数の $k$ での構成}\label{sec:even}
+
+\begin{lemma}\label{lem:32}
+荷重が $(s_0,s_1,0,0)$ の $K_4$ は、$(3,2)$ で正である。$s_0\ge4$ かつ $s_1\ge2$ の場合と、$s_0\ge3$ かつ $s_1\ge3$ の場合は平坦である。
+\end{lemma}
+\begin{proof}
+補題\ref{lem:K4}で $\alpha=(a,b,1,1)$ とする。不等式と $n_0$ は
+\[
+\Omega:\quad a^4+b^4-a^2b^2-2a^2-2b^2+1<0,\qquad
+n_0^2=\frac{(b+2)(2b+1-a^2)}{a^2b}
+\]
+となり、$n_1^2$ は $a$ と $b$ を入れ替えたものである。
+
+箱 $[0.490,0.496]\times[0.587,0.593]$ は $\Omega$ に含まれる。$a$ が一定の二辺で $(1-a)n_0-3$ は定符号で、互いに逆の符号を持つ。$b$ が一定の二辺で $(1-b)n_1-2$ も同様である。Poincar\'e--Miranda の定理より箱の中に解がある。これで最初の主張が示された。
+
+後半では、$\Omega\cap(0,1]^2$ に、荷重が $(4,2)$ 以上または $(3,3)$ 以上となる点がないことを示す。$a\le1/8$ なら $\Omega$ で $(1-b^2)^2<3a^2$ なので、$1-b<\sqrt3\,a$ かつ $(1-b)^2(a+2)(2a+1-b^2)<3(2+\sqrt3)(a+2)a^3<4ab^2$ となる。これは $s_1<2$ を意味する。$b\le1/8$ の場合も対称である。正方形の残りを箱に分け、各箱が $\Omega$ と交わらないか、荷重の一方が小さすぎることを、有理数の区間演算で示す。箱は $127$ 個と $107$ 個である。
+\end{proof}
+
+\begin{proposition}
+$k\ge8$ が偶数なら $P(N)\le k/2+7$ である。
+\end{proposition}
+\begin{proof}
+次の辺を取る。
+\begin{enumerate}
+\item[(1)] $0,a_1,a_2,a_3$ の間の六辺。
+\item[(2)] $i=4,5,6$ に対し $0$ と $a_1+a_i$ を結ぶ辺、$i=7,8$ に対し $a_1$ と $a_i$ を結ぶ辺。
+\item[(3)] $\{9,\dots,k\}$ を二個ずつの組 $\{i,j\}$ に分け、各組に対し $a_i$ と $a_1+a_j$ を結ぶ辺。
+\end{enumerate}
+辺は $6+5+(k-8)/2=k/2+7$ 本で、補題\ref{lem:32}より正である。真部分群に制限する。$a_1,a_2,a_3$ のどれかが消えれば補題\ref{lem:almost}による。そうでなく、$4\le i\le8$ のある $a_i$ が消えるか、(3) のある組で $a_i,a_j$ が両方消えれば、$0$ と $a_1$ を結ぶ辺が多重になる。$a_2$ と $a_3$ に荷重はないので、$l=a_3$ として補題\ref{lem:A1}より平坦である。残る場合は、(2) の五本の末端の辺が全て残り、$0$ か $a_1$ に末端の辺が一本以上加わる。補題\ref{lem:32}より平坦である。
+\end{proof}
+
+\section{奇数の $k$ での構成}\label{sec:odd}
+
+$\{0,\dots,5\}$ を頂点とし、九辺 $01,02,12,03,13,24,34,25,45$ を持つグラフを $\mathcal H$ とする（図\ref{fig:H}）。
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[every node/.style={circle,draw,fill=white,inner sep=1.6pt,font=\small},scale=1.15]
+\node (0) at (-1.6,1) {0};\node (1) at (-1.6,-1) {1};\node (2) at (0,1) {2};\node (3) at (0,-1) {3};
+\node (4) at (1.6,-1) {4};\node (5) at (1.6,1) {5};
+\foreach \a/\b in {0/1,0/2,1/2,0/3,1/3,2/4,3/4,2/5,4/5}\draw (\a)--(\b);
+\end{tikzpicture}
+\caption{グラフ $\mathcal H$。末端の辺は頂点 $2$ と $4$ に付く。}\label{fig:H}
+\end{figure}
+
+\begin{proposition}\label{prop:odd}
+$k\ge9$ が奇数なら $P(N)\le(k+13)/2=\floor{k/2}+7$ である。
+\end{proposition}
+
+頂点 $0,\dots,5$ にラベル $0,a_1,a_2,a_3,a_4,a_2+a_5$ を付け、$\mathcal H$ の辺を取る。$\{6,\dots,k\}$ を二個ずつの組 $\{i,j\}$ に分け、各組に対し $a_2+a_i$ と $a_4+a_j$ を結ぶ辺を加える。辺は $9+(k-5)/2=(k+13)/2$ 本である。真部分群に制限する。ある組で $a_i,a_j$ の一方だけが消えれば、その辺は頂点 $2$ か $4$ の末端になる。両方消えれば、辺 $24$ がもう一本増える。従って命題\ref{prop:odd}は次の三つから従う。
+\begin{enumerate}
+\item[(i)] $\mathcal H$ は正である。
+\item[(ii)] $a_1,\dots,a_5$ の少なくとも一つが消えて得られる $\mathcal H$ の商は、$2$ と $4$ の像に付く末端の辺が何本でも、両者の像を結ぶ追加の辺が何本でも平坦である。
+\item[(iii)] $\mathcal H$ の頂点 $2,4$ に末端の辺を $s_2,s_4$ 本付け、辺 $24$ を $d$ 本追加したグラフは、$s_2=s_4=d=0$ の場合を除いて平坦である。
+\end{enumerate}
+
+\paragraph{(i) の証明}
+補題\ref{lem:M}(b) の仮定を満たす停留点の存在を、区間演算で証明した。
+
+\paragraph{(ii) の証明}
+消える $a_i$ の集合に応じて $31$ 通りの商がある。ある荷重で正とし、補題\ref{lem:M}(c) の $u_i\in\R^{v-3}$ を取る。グラフは連結なので、どの $u_i$ も $0$ でない。三頂点以下ならこれで矛盾する。四頂点で、隣接しない組があれば $u_iu_j=0$ となり矛盾する。全ての組が隣接すれば、荷重のない $l$ と、$w_{ij}\ge w_{il}+w_{jl}$ を満たす $i,j$ があり、$il$ と $jl$ は追加を受ける辺ではないので、補題\ref{lem:A1}が使える。五頂点なら $u_i$ は平面にあり、隣接しない組は直交する。この関係から、どのベクトルが平行かが決まる。一つを除く全ての場合で、隣接する二頂点のベクトルが直交するか、直交関係そのものが矛盾する。以上は短いプログラムで全数を確かめた。残る商では $5$ が $2$ と同一視される。このとき $u_0$ と $u_1$ は $u_4$ に直交するので、互いに平行である。$u_2$ と $u_3$ は、どちらも $u_0$ と $u_4$ の両方と正の内積を持つ。$u_0\perp u_4$ なので $\ip{u_2}{u_3}>0$ となるが、$2$ と $3$ は隣接しない。
+
+\paragraph{(iii) の証明}
+グラフが正とし、補題\ref{lem:M}(c) の $M$ と $u_i\in\R^3$ を取る。$a=M_{25}$、$b=M_{45}$、$t=M_{24}$ と書く。頂点 $5$ に荷重はないので $\norm{u_5}^2=1-a-b>0$ である。
+
+\begin{lemma}\label{lem:t}
+$t<ab/(1-a-b)$ である。
+\end{lemma}
+\begin{proof}
+$u_0,u_1$ が独立なら、両方に直交する $u_4$ と $u_5$ は平行になる。$u_3\perp u_5$ なので $u_3\perp u_4$ となり、辺 $34$ があることに反する。よって $u_0$ と $u_1$ は平行で、内積は正である。その方向を第一基底ベクトル $\epsilon_1$ とすると $u_4,u_5\perp\epsilon_1$ である。$\epsilon_2=u_5/\norm{u_5}$ とし、$\epsilon_3$ は $u_3$ の $\epsilon_3$ 成分が正になる向きに取る。$u_3\perp\epsilon_2$、$u_4\perp\epsilon_1$、$\ip{u_3}{u_4}>0$ から、この成分は $0$ でない。同じ理由で $u_4$ の $\epsilon_3$ 成分も正である。$u_2$ と $u_3$ の $\epsilon_1$ 成分は $0$ でなく、同符号である。$\ip{u_2}{u_3}=0$ と $u_3\perp\epsilon_2$ から、$u_2$ の $\epsilon_3$ 成分は負になる。従って $t=\ip{u_2}{u_4}$ は $\epsilon_2$ 成分の積 $ab/\norm{u_5}^2$ より小さい。
+\end{proof}
+
+\textbf{$d\ge1$ の場合}　$\norm{y_2-y_4}\le\norm{y_2-y_5}+\norm{y_5-y_4}$ から $(1+d)/t\le1/a+1/b$、つまり
+\begin{equation}\label{eq:tlow}
+t\ge\frac{(1+d)ab}{a+b}.
+\end{equation}
+を得る。補題\ref{lem:t}と合わせると $a+b>(1+d)/(2+d)\ge2/3$ となる。一方、$M$ の $\{2,4,5\}$ についての主小行列は、重み $a,b,t$ の三角形のラプラシアン $L$ に対し $1-L$ 以下である。よって $L\preceq1$ で、$2,4,5$ の順に並べたベクトル $(1,1,-2)$ から $9(a+b)\le6$ となり、矛盾する。
+
+\textbf{$d=0$ の場合の荷重の上限}　今度は $a+b>1/2$ である。$M$ の $\{2,5\}$ と $\{4,5\}$ の小行列式から $a,b<1/2$ となる。荷重のない頂点では、$y_i$ は次数と同じ個数の単位ベクトルの和なので、ノルムは次数以下である。よって $\norm{y_0},\norm{y_1},\norm{y_3}\le3$、$\norm{y_5}\le2$ で、従って $\norm{y_4}\le2+1/b$、$\norm{y_2}\le2+1/a$ となる。ゆえに $g=M_{34}\ge b/(1+5b)$ である。$\{4,5\}$ の小行列式から
+\[
+(t+g)(1-a-b)\le1-a-2b+ab<\tfrac32a
+\]
+を得る。最後の評価では $b>\beta:=\frac12-a$ を使った。$1-a-b>\beta$ であり、\eqref{eq:tlow} から $t\ge ab/(a+b)>2a\beta$ なので
+\[
+\Bigl(\frac{\beta}{1+5\beta}+2a\beta\Bigr)\beta<\tfrac32a
+\]
+となる。$2a\beta^2$ の微分は $\frac12$ 以下だから、左辺から右辺を引いたものは $(0,\frac12)$ で $a$ について減少する。$a=1/19$ では正なので、$a>1/19$ である。$\{2,5\}$ の小行列式には $M_{02}$ と $M_{12}$ の両方が現れ、どちらも $a/(1+5a)$ 以上である。第一項が $2$ 倍になる以外は同じ議論で $b>1/11$ を得る。従って $\norm{y_2}<21$、$\norm{y_4}<13$ となる。$M_{22},M_{44}\ge0$ から $s_2<\norm{y_2}$、$s_4<\norm{y_4}$ なので、$s_2\le20$、$s_4\le12$ である。
+
+\textbf{残る場合}　この範囲で $(s_2,s_4)\ne(0,0)$ となる $21\cdot13-1=272$ 組のそれぞれについて、$M\succeq0$ を満たす平面の停留点の存在を区間演算で証明した。補題\ref{lem:M}(a) より平坦である。これで (iii) と命題\ref{prop:odd}が示された。\qed
+
+\begin{proof}[定理\ref{thm:main}の証明]
+$3\le k\le8$ は命題\ref{prop:small}である。$k\ge9$ では、系\ref{cor:lower}と、\ref{sec:even}節、\ref{sec:odd}節の構成を合わせる。
+\end{proof}
+
+\section{計算機に頼る箇所}\label{sec:comp}
+
+プログラムは \url{https://github.com/todorokitoyotaka/garois90} にある。本稿はコミット \texttt{7c7edd69a5} を参照する。これはデータファイル \texttt{pd\_centers.json} を含む。Python の標準ライブラリだけを使い、下の四本は合わせて一分以内に終わる。
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+主張 & 方法 & プログラム\\
+\midrule
+補題\ref{lem:K4}の恒等式、補題\ref{lem:32}の箱 & 有理数演算 & \texttt{verify\_pn.py}\\
+(ii) の $31$ 通りの商、値 $1/19$ と $1/11$ & 全数検査、有理数演算 & \texttt{verify\_pd.py}\\
+(i) と、(iii) の $272$ 件 & 整数の区間演算 & \texttt{verify\_pd.py}\\
+命題\ref{prop:finite}の $54$ 個の一覧 & 全数検査 & \texttt{verify\_exact.py}\\
+命題\ref{prop:finite}の $57$ 個が正であること & 整数の区間演算 & \texttt{verify\_exact.py}\\
+\midrule
+\multicolumn{3}{@{}l}{追加の確認（証明には使わない）}\\
+補題\ref{lem:count} & Lean 4 & \texttt{Counting.lean}\\
+命題\ref{prop:small}の $c=0$ の場合（平方因子のない $N$） & 全数検査 & \texttt{verify\_k8.py}\\
+\bottomrule
+\end{tabular}
+\caption{計算機を使った箇所}
+\end{table}
+
+\textbf{区間演算}　区間の端点は $2^{-120}$ の整数倍で、全ての演算を外向きに丸める。まず近似的な停留点を、浮動小数点のニュートン法で磨く。この段階の結果は信用しなくてよい。回転の自由度は、座標を固定して除く。次に、近似点を中心とする半径 $2^{-34}$（\ref{sec:odd}節）または $2^{-30}$（命題\ref{prop:finite}）の箱の上で Krawczyk 作用素を評価する。像が箱の内部に入れば、箱の中に停留点がある。座標を固定したことで外した方程式は、関係する座標が箱の上で $0$ にならないので、回転不変性から従う。続いて、箱全体での対称消去により $M+YY^\T$ が正定値であることを示す。$MY=0$ なので、$M\succeq0$ と $\ker M=\col(Y)$ が従う。補題\ref{lem:M}(b) については、各辺ベクトル $x$ に行 $(x_1^2,x_1x_2,x_1x_3,x_2^2,x_2x_3,x_3^2)$ を対応させた行列を $Q$ とする。$xx^\T$ が $\Sym(3)$ を張ることは、$6\times6$ 行列 $Q^\T Q$ が正定値であることと同値で、これも同じ消去で示す。ピボットの最小値は、$272$ 件で $0.070$、$\mathcal H$ で $0.135$、$57$ 個で $0.33$ である。正であることの検査を、平坦と分かっている $11$ 個のグラフに適用すると、期待通り全て不合格になる。
+
+\textbf{Lean}　\texttt{Counting.lean} は、$k$ 個の桁と、同一視で変わらない残余とで表したラベルについて、補題\ref{lem:count}を証明する。指数を中国剰余定理でこの形に直す部分と、本稿の他の部分は形式化していない。
+
+\section{関連研究}\label{sec:related}
+
+\textbf{半正定値計画とグラフの不変量}　補題\ref{lem:M}は標準的な双対の議論で、新規性を主張しない。全ての辺を奇と見ると、行列 $M$ は符号付きの Colin de Verdi\`ere 数 $\nu(G,\Sigma)$ の定義に使われる種類のものになる。Arav、Hall、Li、van der Holst~\cite{AHLH} は $\nu\le2$ を二つの禁止マイナーで特徴付け、Tanigawa~\cite{Tanigawa} は別証明を与えた。補題\ref{lem:almost}の仮定は、全ての辺を奇とした $G$ が \cite{AHLH} の意味で almost bipartite であることに当たる。これらの不変量は重複度や $M$ の対角成分によらないが、本稿では末端の辺の本数が決め手になる。$F_r$ の問題は、$G$ の線グラフ上の階数制約付き半正定値計画とも書ける。Eisenberg-Nagy、Laurent、Varvitsiotis~\cite{ELV} は、\textbf{全ての}重みで低階数の解を持つグラフを調べた。本稿では重みは固定されている。G\"oring、Helmberg、Wappler~\cite{GHW} の埋め込みの問題と、Schwerdtfeger~\cite{Schwerdtfeger} の最近の研究は、辺の長さに制約を置いた似た形の最適化を扱う。Bhardwaj と Narayanan~\cite{BN} は、Max-Cut の緩和で末端の辺が最適階数を変えないことを示した。単位ベクトルを、そこでは頂点に、本稿では辺に割り当てるので、本稿の結果とは矛盾しない。
+
+\textbf{集合族の跡}　$N$ が平方因子を持たず、各素数で現れる剰余が二つだけなら、$G$ の頂点は、$k$ 元集合の部分集合 $v$ 個の族になる。このとき $s\ge0$ は Bondy の定理~\cite{Bondy} である。どの素数も対を二つ以上持つ場合、$D\le2s$ は $v\ge\frac32k+1$ を意味する。これは $m(n,1)=\lceil3n/2\rceil$ という Bollob\'as の定理から従う。この定理は概説~\cite{Survey} の第4節（PDF 版の Theorem~7、HTML 版の Theorem~4.2）の記述によった。Frankl~\cite{Frankl} も参照。一般の評価は、対が一つの素数を先に取り除けば、この場合から従う。剰余が三つ以上ある場合の文献は見つけていない。
+
+$P(N)$ を定義する問題とその解は、文献に見つからなかった。これは広く行ったが網羅的ではない調査に基づく。
+
+\section*{謝辞}
+証明、プログラム、文章は、Anthropic の AI モデル Claude の支援を受けて作成した。以前の草稿を、別の AI である Codex が内部でレビューし、系\ref{cor:t}の証明の式の誤りを見つけ、いくつかの説明の改善につながった。人間の査読者による確認は受けていない。
+
+\renewcommand{\refname}{参考文献}
+\begin{thebibliography}{99}
+\bibitem{AHLH} M.~Arav, F.~J.~Hall, Z.~Li and H.~van der Holst, \emph{A graph minors characterization of signed graphs whose signed Colin de Verdi\`ere parameter $\nu$ is two}, \href{https://arxiv.org/abs/1209.4628}{arXiv:1209.4628}.
+\bibitem{BN} A.~Bhardwaj and V.~Narayanan, \emph{Optimal solution ranks in the Max-Cut semidefinite relaxation}, \href{https://arxiv.org/abs/2610.34324}{arXiv:2610.34324}.
+\bibitem{Bondy} J.~A.~Bondy, \emph{Induced subsets}, J. Combin. Theory Ser.~B \textbf{12} (1972), 201--202.
+\bibitem{ELV} M.~Eisenberg-Nagy, M.~Laurent and A.~Varvitsiotis, \emph{Forbidden minor characterizations for low-rank optimal solutions to semidefinite programs over the elliptope}, \href{https://arxiv.org/abs/1205.2040}{arXiv:1205.2040}.
+\bibitem{Frankl} P.~Frankl, \emph{On the trace of finite sets}, J. Combin. Theory Ser.~A \textbf{34} (1983), 41--45.
+\bibitem{GHW} F.~G\"oring, C.~Helmberg and M.~Wappler, \emph{The rotational dimension of a graph}, J. Graph Theory \textbf{66} (2011), 283--302.
+\bibitem{Survey} M.~Li, J.~Ma and M.~Rong, \emph{Recent advances in arrow relations and traces of sets}, \href{https://arxiv.org/abs/2507.23375}{arXiv:2507.23375}.
+\bibitem{Schwerdtfeger} U.~Schwerdtfeger, \emph{The algebraic frustration dimension of a graph}, Electron. J. Combin. \textbf{33} (2026), no.~3,
+\href{https://doi.org/10.37236/12461}{doi:10.37236/12461}.
+\bibitem{Tanigawa} S.~Tanigawa, \emph{The signed positive semidefinite matrix completion problem for odd-$K_4$ minor free signed graphs}, \href{https://arxiv.org/abs/1603.08370}{arXiv:1603.08370}.
+\end{thebibliography}
+\end{document}

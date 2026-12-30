@@ -398,7 +398,7 @@ Proposition~\ref{prop:finite}: list of $54$ graphs & exhaustion & \texttt{verify
 Proposition~\ref{prop:finite}: $57$ positive graphs & integer intervals & \texttt{verify\_exact.py}\\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Additional checks, not used in the proof}}\\
-Lemma~\ref{lem:count} & Lean 4 & \texttt{Counting.lean}\\
+Lemma~\ref{lem:count} & Lean 4 & \texttt{Counting.lean}, \texttt{Labels.lean}\\
 Case $c=0$ of Proposition~\ref{prop:small}, squarefree $N$ & exhaustion & \texttt{verify\_k8.py}\\
 \bottomrule
 \end{tabular}
@@ -408,7 +408,7 @@ Case $c=0$ of Proposition~\ref{prop:small}, squarefree $N$ & exhaustion & \textt
 
 \emph{Interval arithmetic.} Interval end points are integer multiples of $2^{-120}$, and every operation is rounded outwards. An approximate critical configuration is refined by Newton's method in floating point; this step need not be trusted. Rotations are removed by fixing coordinates. The Krawczyk operator is then evaluated on a box of radius $2^{-34}$ (for Section~\ref{sec:odd}) or $2^{-30}$ (for Proposition~\ref{prop:finite}) around it. If the image lies in the interior of the box, the box contains a critical configuration. The equations omitted with the fixed coordinates hold by rotation invariance, because the relevant coordinates do not vanish on the box. Next, symmetric elimination on the whole box shows that $M+YY^\T$ is positive definite. As $MY=0$, this proves $M\succeq0$ and $\ker M=\col(Y)$. For Lemma~\ref{lem:M}(b), let $Q$ be the matrix with one row $(x_1^2,x_1x_2,x_1x_3,x_2^2,x_2x_3,x_3^2)$ for each edge vector $x$. The matrices $xx^\T$ span $\Sym(3)$ if and only if the $6\times6$ matrix $Q^\T Q$ is positive definite, and this is shown by the same elimination. The smallest pivots are $0.070$ for the $272$ cases, $0.135$ for $\mathcal H$ and $0.33$ for the $57$ graphs. When the test for positivity is applied to $11$ graphs known to be flat, it fails for all of them, as it should.
 
-\emph{Lean.} The file \texttt{Counting.lean} proves Lemma~\ref{lem:count} for labels given by $k$ digits and a residual part that no identification changes. The translation of exponents into this form by the Chinese remainder theorem is not formalised, and neither is the rest of the paper.
+\emph{Lean.} The file \texttt{Counting.lean} proves Lemma~\ref{lem:count} for labels given by $k$ digits and a residual part that no identification changes. The file \texttt{Labels.lean} translates exponents into this form by the Chinese remainder theorem and proves that $q$-pairs become exactly the pairs differing in digit $d_q$, so Lemma~\ref{lem:count} holds as stated. It assumes only that the prime powers are pairwise coprime. The rest of the paper is not formalised.
 
 \section{Related work}\label{sec:related}
 

@@ -39,7 +39,7 @@ D ≤ 2s を k の帰納法で示す。N の約数に移ると素因数の個数
 
 (∗) は q の対が q 冪座標だけを変えることしか使わないので、N が平方因子を持つ場合も成り立つ。
 
-**Lean による検証**　[Counting.lean](Counting.lean) の `counting` が補題 1 全体を示す。ラベルを k 個の桁と、合併で変わらない剰余の組で表し、任意の k と任意の有限個のラベルを扱う。上の証明と違い、先頭の桁を一つずつ落とす帰納法なので閉路を使わない。`square_sharp` は 2×2 の正方形で等号になることを示す。指標の指数をこの表し方に直す部分（中国剰余定理）は本文による。
+**Lean による検証**　[Counting.lean](Counting.lean) の `counting` が補題 1 全体を示す。ラベルを k 個の桁と、合併で変わらない剰余の組で表し、任意の k と任意の有限個のラベルを扱う。上の証明と違い、先頭の桁を一つずつ落とす帰納法なので閉路を使わない。`square_sharp` は 2×2 の正方形で等号になることを示す。指標の指数をこの表し方に直す部分（中国剰余定理）は [Labels.lean](Labels.lean) が証明する。`pair_iff_adj` は q の対と q の桁だけの違いが同値であること、`counting_for_exponents` は補題 1 を指数の言葉のまま示す。
 
 **既知の結果との関係**　補題 1 は新しい現象ではなく、集合族の跡（trace）の理論に属する。
 
@@ -116,6 +116,8 @@ q の対が {x,y} だけなら、位数 N/q の部分群への制限は x と y 
 
     lean +v4.36.0 Counting.lean
     lean +v4.37.1 Counting.lean
+    mkdir -p /tmp/garois90 && lean -o /tmp/garois90/Counting.olean Counting.lean
+    LEAN_PATH=/tmp/garois90 lean Labels.lean
 
 補題 1, 3 と既知の結果との関係は各補題の直後に書いた。[最初の網羅調査](PRIOR.md) とは別の、七つの検索式による短い調査に基づく。定理そのものと、K₄ の周りの有限個の確認（命題 2）に当たるものは見つかっていない。
 

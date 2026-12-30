@@ -402,7 +402,7 @@ $3\le k\le8$ は命題\ref{prop:small}である。$k\ge9$ では、系\ref{cor:l
 命題\ref{prop:finite}の $57$ 個が正であること & 整数の区間演算 & \texttt{verify\_exact.py}\\
 \midrule
 \multicolumn{3}{@{}l}{追加の確認（証明には使わない）}\\
-補題\ref{lem:count} & Lean 4 & \texttt{Counting.lean}\\
+補題\ref{lem:count} & Lean 4 & \texttt{Counting.lean}, \texttt{Labels.lean}\\
 命題\ref{prop:small}の $c=0$ の場合（平方因子のない $N$） & 全数検査 & \texttt{verify\_k8.py}\\
 \bottomrule
 \end{tabular}
@@ -411,7 +411,7 @@ $3\le k\le8$ は命題\ref{prop:small}である。$k\ge9$ では、系\ref{cor:l
 
 \textbf{区間演算}　区間の端点は $2^{-120}$ の整数倍で、全ての演算を外向きに丸める。まず近似的な停留点を、浮動小数点のニュートン法で磨く。この段階の結果は信用しなくてよい。回転の自由度は、座標を固定して除く。次に、近似点を中心とする半径 $2^{-34}$（\ref{sec:odd}節）または $2^{-30}$（命題\ref{prop:finite}）の箱の上で Krawczyk 作用素を評価する。像が箱の内部に入れば、箱の中に停留点がある。座標を固定したことで外した方程式は、関係する座標が箱の上で $0$ にならないので、回転不変性から従う。続いて、箱全体での対称消去により $M+YY^\T$ が正定値であることを示す。$MY=0$ なので、$M\succeq0$ と $\ker M=\col(Y)$ が従う。補題\ref{lem:M}(b) については、各辺ベクトル $x$ に行 $(x_1^2,x_1x_2,x_1x_3,x_2^2,x_2x_3,x_3^2)$ を対応させた行列を $Q$ とする。$xx^\T$ が $\Sym(3)$ を張ることは、$6\times6$ 行列 $Q^\T Q$ が正定値であることと同値で、これも同じ消去で示す。ピボットの最小値は、$272$ 件で $0.070$、$\mathcal H$ で $0.135$、$57$ 個で $0.33$ である。正であることの検査を、平坦と分かっている $11$ 個のグラフに適用すると、期待通り全て不合格になる。
 
-\textbf{Lean}　\texttt{Counting.lean} は、$k$ 個の桁と、同一視で変わらない残余とで表したラベルについて、補題\ref{lem:count}を証明する。指数を中国剰余定理でこの形に直す部分と、本稿の他の部分は形式化していない。
+\textbf{Lean}　\texttt{Counting.lean} は、$k$ 個の桁と、同一視で変わらない残余とで表したラベルについて、補題\ref{lem:count}を証明する。\texttt{Labels.lean} は、指数を中国剰余定理でこの形に直し、$q$ の対がちょうど桁 $d_q$ だけの異なる対になることを示す。従って補題\ref{lem:count}は述べたとおりの形で成り立つ。仮定は素数冪どうしが互いに素であることだけである。本稿の他の部分は形式化していない。
 
 \section{関連研究}\label{sec:related}
 

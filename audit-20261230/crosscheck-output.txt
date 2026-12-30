@@ -1,0 +1,12 @@
+  等号条件 5 個を正確に満たした。係数の修正は最大 6.0e-07
+dimension 3 exact matches: 22
+  等号条件 5 個を正確に満たした。係数の修正は最大 6.0e-07
+negative controls rejected
+K6 3 {'max_depth': 15, 'positive': 86, 'contact_-2': 1, 'contact_0': 2}
+  等号条件 8 個を正確に満たした。係数の修正は最大 1.1e-06
+dimension 2 exact matches: 49
+  等号条件 8 個を正確に満たした。係数の修正は最大 1.1e-06
+negative controls rejected
+K6 2 {'max_depth': 16, 'positive': 114, 'contact_-2': 1, 'contact_-1': 2, 'contact_1': 2}
+k 7 valid column multisets 114382 m=1 cost 12
+k 8 valid column multisets 316893 m=1 cost 14

@@ -53,7 +53,7 @@ def least(k):
     only the multiset of non-constant ones is enumerated."""
     varying = [p for p in partitions(4) if max(p)]
     best, count = None, 0
-    for m in range(2, k+1):
+    for m in range(1, k+1):
         for cols in itertools.combinations_with_replacement(varying, m):
             count += 1
             n = needed_fast(cols)
